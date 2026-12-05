@@ -44,6 +44,11 @@ export type ProviderResult = {
 export interface StoryboardProvider {
   readonly name: "mock" | "openai";
   generate(request: GenerationRequest): Promise<ProviderResult>;
+  repair?(
+    request: GenerationRequest,
+    invalidDraft: unknown,
+    validationError: string,
+  ): Promise<ProviderResult>;
 }
 export class GenerationError extends Error {
   constructor(
@@ -51,6 +56,7 @@ export class GenerationError extends Error {
     message: string,
     public retryable = false,
     public retryAfterMs = 0,
+    public details?: string,
   ) {
     super(message);
     this.name = "GenerationError";
@@ -58,11 +64,19 @@ export class GenerationError extends Error {
 }
 export function validateDraft(raw: unknown, request: GenerationRequest): Draft {
   const parsed = DraftSchema.safeParse(raw);
-  if (!parsed.success)
+  if (!parsed.success) {
+    const details = parsed.error.issues
+      .slice(0, 6)
+      .map((issue) => `${issue.path.join(".") || "root"}: ${issue.message}`)
+      .join("; ");
     throw new GenerationError(
       "invalid_content",
       "Generated content failed schema or semantic validation.",
+      false,
+      0,
+      details,
     );
+  }
   const result = parsed.data;
   if (
     result.storyboard.topic !== request.topic ||
@@ -72,6 +86,9 @@ export function validateDraft(raw: unknown, request: GenerationRequest): Draft {
     throw new GenerationError(
       "request_mismatch",
       "Generated topic, channel or scene count does not match the request.",
+      false,
+      0,
+      `Expected topic="${request.topic}", channel="${request.channel}", maxScenes<=${request.maxScenes}.`,
     );
   return result;
 }
@@ -81,7 +98,7 @@ export function estimateSeconds(storyboard: Storyboard) {
       (total, s) =>
         total +
         s.narration.trim().split(/\s+/).length / 2.6 +
-        0.8 +
+        0.4 +
         (s.type === "quiz" ? s.countdownSeconds + s.revealSeconds + 0.5 : 0),
       0,
     ),

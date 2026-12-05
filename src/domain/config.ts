@@ -19,8 +19,15 @@ export const VideoConfigSchema = z
         headerLabel: label.default(""),
         sectionLabel: label.default(""),
         fontFamily: z
-          .enum(["Arial", "Verdana", "Georgia", "Trebuchet MS"])
-          .default("Arial"),
+          .enum([
+            "Arial",
+            "Verdana",
+            "Georgia",
+            "Trebuchet MS",
+            "Noto Sans",
+            "DejaVu Sans",
+          ])
+          .default("Noto Sans"),
       })
       .prefault({}),
     theme: z
@@ -67,6 +74,7 @@ export const VideoConfigSchema = z
         enabled: z.boolean().default(true),
         diagramStyle: z.enum(["focus", "classic"]).default("focus"),
         transition: z.enum(["slide", "fade", "none"]).default("slide"),
+        scenePaddingFrames: z.number().int().min(4).max(30).default(12),
       })
       .prefault({}),
     templates: z

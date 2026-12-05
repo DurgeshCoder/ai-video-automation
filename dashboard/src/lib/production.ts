@@ -44,6 +44,8 @@ export type StepState = "done" | "active" | "waiting" | "failed" | "pending";
 export function productionTimeline(job: Pick<Job, "status" | "stage">) {
   let current = productionSteps.findIndex((s) => s.id === job.stage);
   if (job.status === "completed") current = productionSteps.length - 1;
+  if (job.status === "awaiting_script_approval" || job.stage === "script_review")
+    current = 0;
   if (job.status === "awaiting_audio_approval") current = 2;
   // Unknown stages never imply earlier stages completed.
   if (current < 0) current = 0;
@@ -55,7 +57,9 @@ export function productionTimeline(job: Pick<Job, "status" | "stage">) {
         ? "pending"
         : job.status === "failed"
           ? "failed"
-          : job.status === "queued" || job.status === "awaiting_audio_approval"
+          : job.status === "queued" ||
+              job.status === "awaiting_script_approval" ||
+              job.status === "awaiting_audio_approval"
             ? "waiting"
             : "active") as StepState,
   }));

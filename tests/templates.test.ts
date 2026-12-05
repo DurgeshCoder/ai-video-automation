@@ -36,7 +36,7 @@ test("quiz countdown uses actual seconds after narration and reveals at exact bo
   assert.equal(quizState(quiz, 2.01, 225).remaining, 1);
   assert.equal(quizState(quiz, 2.01, 226).phase, "answer");
   assert.equal(quizState(quiz, 2.01, 226).remaining, 0);
-  assert.equal(sceneDuration(quiz, 2.01), 400);
+  assert.equal(sceneDuration(quiz, 2.01), 388);
 });
 test("quiz timing follows a long narration without truncation", () => {
   const t = quizTiming(quiz, 42.5);
@@ -94,9 +94,54 @@ test("features and quiz enforce visible content bounds", () => {
 });
 
 test("layout fitting refuses unreadable shrinkage instead of clipping", async () => {
-  const { fitContent } = await import("../src/domain/layout");
+  const { fitContent, validateLayoutBounds } = await import(
+    "../src/domain/layout"
+  );
   assert.equal(fitContent(750, 600), 1);
   assert.equal(fitContent(750, 900), 750 / 900);
   assert.throws(() => fitContent(750, 1000), /readable layout/);
   assert.throws(() => fitContent(0, 100));
+  assert.doesNotThrow(() => validateLayoutBounds(storyboard, "short"));
+  const crowded = structuredClone(storyboard);
+  const bigQuiz = crowded.scenes.find((s) => s.type === "quiz")!;
+  if (bigQuiz.type === "quiz") {
+    bigQuiz.question = "W".repeat(96);
+    bigQuiz.options = [0, 1, 2, 3].map((i) => `${i}${"W".repeat(47)}`);
+    bigQuiz.explanation = "W".repeat(120);
+  }
+  assert.throws(
+    () => validateLayoutBounds(crowded, "landscape"),
+    /exceeds readable layout bounds/,
+  );
+});
+test("multi-language syntax tokenizer handles comments, strings, keywords and numbers", async () => {
+  const { tokenizeCodeLine } = await import("../src/video/syntax");
+  assert.deepEqual(
+    tokenizeCodeLine('def get_user(id): # fetch 1'),
+    [
+      { text: "def", kind: "keyword" },
+      { text: " get_user(id): ", kind: "plain" },
+      { text: "# fetch 1", kind: "comment" },
+    ],
+  );
+  assert.deepEqual(
+    tokenizeCodeLine('SELECT * FROM users WHERE id = 42; -- query'),
+    [
+      { text: "SELECT", kind: "keyword" },
+      { text: " * ", kind: "plain" },
+      { text: "FROM", kind: "keyword" },
+      { text: " users ", kind: "plain" },
+      { text: "WHERE", kind: "keyword" },
+      { text: " id = ", kind: "plain" },
+      { text: "42", kind: "number" },
+      { text: "; ", kind: "plain" },
+      { text: "-- query", kind: "comment" },
+    ],
+  );
+  assert.deepEqual(tokenizeCodeLine('const name = "Redis";'), [
+    { text: "const", kind: "keyword" },
+    { text: " name = ", kind: "plain" },
+    { text: '"Redis"', kind: "string" },
+    { text: ";", kind: "plain" },
+  ]);
 });

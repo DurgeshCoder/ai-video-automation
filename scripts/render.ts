@@ -2,7 +2,6 @@ import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { bundle } from "@remotion/bundler";
 import {
   selectComposition,
   renderMedia,
@@ -10,8 +9,10 @@ import {
 } from "@remotion/renderer";
 import { reviewFrames } from "../src/domain/review";
 import { diagramTiming } from "../src/domain/motion-timing";
+import { validateLayoutBounds } from "../src/domain/layout";
 import { sceneDuration } from "../src/domain/storyboard";
 import { options, loadRenderData, localAsset } from "./options";
+import { resolveVideoBundle } from "./video-bundle";
 const { values, positionals } = options();
 const format = positionals[0] ?? "short";
 if (!["short", "landscape"].includes(format))
@@ -34,6 +35,11 @@ async function status(state: string, details: Record<string, unknown> = {}) {
 try {
   await status("validating");
   const inputProps = await loadRenderData(values.input, values.config);
+  validateLayoutBounds(
+    inputProps.storyboard,
+    format as "short" | "landscape",
+    inputProps.config.layout.contentScale,
+  );
   const assets = [
     inputProps.config.brand.logo,
     ...inputProps.storyboard.scenes.flatMap((s) =>
@@ -68,10 +74,7 @@ try {
       );
   }
   await status("bundling");
-  const serveUrl = await bundle({
-    entryPoint: path.resolve("src/video/index.ts"),
-    publicDir: path.resolve("public"),
-  });
+  const serveUrl = await resolveVideoBundle();
   const id = format === "short" ? "VideoShort" : "VideoLandscape";
   const browserExecutable =
     process.env.REMOTION_BROWSER_EXECUTABLE || undefined;

@@ -1,6 +1,7 @@
 import React from "react";
 import { useCurrentFrame, interpolate } from "remotion";
-import { type Scene, quizState } from "../domain/storyboard";
+import { type Scene, type RenderData, quizState } from "../domain/storyboard";
+import { featuresTiming } from "../domain/motion-timing";
 import { useDesign, useMotionFrame } from "./DesignContext";
 import { appear, clamp, GREEN } from "./Visuals";
 const panel = {
@@ -228,27 +229,52 @@ export function Comparison({
 export function Features({
   scene,
   variant,
+  audioSeconds,
+  words,
+  timing,
 }: {
   scene: Extract<Scene, { type: "features" }>;
   variant: "cards" | "list";
+  audioSeconds?: number;
+  words?: RenderData["tracks"][number]["words"];
+  timing?: "estimated" | "aligned";
 }) {
   const f = useMotionFrame();
+  const time = useCurrentFrame();
+  const cuePlan = scene.items.every((item) => item.cue)
+    ? featuresTiming(scene, audioSeconds ?? 10, words, timing)
+    : null;
+  const activeStep =
+    cuePlan?.source === "aligned"
+      ? cuePlan.steps.findIndex((s) => time / 30 >= s.start && time / 30 < s.end)
+      : -1;
   return (
     <div data-template="features" style={{ display: "grid", gap: 22 }}>
-      {scene.items.map((item, i) => (
-        <div
-          key={i}
-          style={{
-            ...panel,
-            background: variant === "cards" ? "var(--surface)" : "transparent",
-            padding: 28,
-            display: "flex",
-            gap: 24,
-            alignItems: "flex-start",
-            opacity: interpolate(f, [i * 15, i * 15 + 15], [0, 1], clamp),
-            transform: `translateY(${(1 - appear(f, i * 15)) * 45}px)`,
-          }}
-        >
+      {scene.items.map((item, i) => {
+        const delayFrames =
+          cuePlan?.source === "aligned"
+            ? Math.max(0, Math.round(cuePlan.steps[i].start * 30) - 4)
+            : i * 15;
+        const highlighted = i === activeStep;
+        return (
+          <div
+            key={i}
+            style={{
+              ...panel,
+              background: highlighted
+                ? "var(--surfaceRaised)"
+                : variant === "cards"
+                  ? "var(--surface)"
+                  : "transparent",
+              borderColor: highlighted ? "var(--accent)" : "var(--border)",
+              padding: 28,
+              display: "flex",
+              gap: 24,
+              alignItems: "flex-start",
+              opacity: interpolate(f, [delayFrames, delayFrames + 15], [0, 1], clamp),
+              transform: `translateY(${(1 - appear(f, delayFrames)) * 45}px)`,
+            }}
+          >
           <div
             style={{
               width: 64,
@@ -288,8 +314,9 @@ export function Features({
               {item.benefit}
             </div>
           </div>
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

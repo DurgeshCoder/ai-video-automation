@@ -70,9 +70,33 @@ export async function runGeneration(
       attempts.push({ attempt, state: "running" });
       await save("generating");
       try {
-        const result = await provider.generate(request);
+        let result = await provider.generate(request);
         await save("validating");
-        const draft = validateDraft(result.draft, request);
+        let draft;
+        try {
+          draft = validateDraft(result.draft, request);
+        } catch (validationError) {
+          if (
+            provider.repair &&
+            validationError instanceof GenerationError &&
+            ["invalid_content", "request_mismatch"].includes(
+              validationError.code,
+            ) &&
+            validationError.details
+          ) {
+            await save("repairing");
+            result = await provider.repair(
+              request,
+              result.draft,
+              validationError.details,
+            );
+            await save("validating");
+            draft = validateDraft(result.draft, request);
+            (attempts.at(-1) as { repaired?: boolean }).repaired = true;
+          } else {
+            throw validationError;
+          }
+        }
         const estimatedSeconds = estimateSeconds(draft.storyboard);
         const review = {
           status: "required",

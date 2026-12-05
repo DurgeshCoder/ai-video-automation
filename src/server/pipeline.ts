@@ -2,6 +2,7 @@ import { accountKey } from "./integrations/accounts";
 import { archiveJob, storage, bucket } from "./integrations/storage";
 import { mixMusic } from "./integrations/music";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -23,10 +24,14 @@ export function command(
       process.execPath,
       ["--import", "tsx", `scripts/${script}.ts`, ...args],
       {
-        stdio: ["ignore", "ignore", "ignore"],
+        stdio: ["ignore", "ignore", "pipe"],
         env: { ...process.env, ...overrides },
       },
     );
+    let stderrTail = "";
+    child.stderr?.on("data", (chunk: Buffer | string) => {
+      stderrTail = (stderrTail + String(chunk)).slice(-2048);
+    });
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
     }, timeout);
@@ -36,7 +41,18 @@ export function command(
     });
     child.on("exit", (code) => {
       clearTimeout(timer);
-      code === 0 ? resolve() : reject(new Error(`${script}_failed`));
+      if (code === 0) resolve();
+      else {
+        console.error(
+          JSON.stringify({
+            component: "pipeline",
+            script,
+            exitCode: code,
+            stderrTail: stderrTail.trim().slice(-500),
+          }),
+        );
+        reject(new Error(`${script}_failed`));
+      }
     });
   });
 }
@@ -49,7 +65,12 @@ export async function execute(id: string, revision: number) {
   let row = await db.videoJob.findUniqueOrThrow({ where: { id } });
   if (
     row.revision !== revision ||
-    ["completed", "awaiting_audio_approval", "failed"].includes(row.status)
+    [
+      "completed",
+      "awaiting_script_approval",
+      "awaiting_audio_approval",
+      "failed",
+    ].includes(row.status)
   )
     return;
   // A stalled redelivery could repeat a billable request. Require explicit retry.
@@ -100,6 +121,17 @@ export async function execute(id: string, revision: number) {
       });
     }
     const storyboard = path.join(row.generationDir!, "storyboard.json");
+    if (row.phase === "script") {
+      await archiveJob(id, directory);
+      await db.videoJob.update({
+        where: { id, revision, status: "running" },
+        data: {
+          status: "awaiting_script_approval",
+          stage: "script_review",
+        },
+      });
+      return;
+    }
     const config = path.join(directory, "video-config.json");
     if (request.config) await writeFile(config, JSON.stringify(request.config));
     else
@@ -140,22 +172,16 @@ export async function execute(id: string, revision: number) {
     const snapshot = path.join(directory, "speech-fingerprint.txt");
     if (row.phase === "preview") {
       await stage("previewing");
-      const data = StoryboardSchema.parse(
-        JSON.parse(await readFile(storyboard, "utf8")),
-      );
-      const previewInput = path.join(directory, "preview-storyboard.json");
-      await writeFile(
-        previewInput,
-        JSON.stringify({ ...data, scenes: data.scenes.slice(0, 1) }),
-      );
+      StoryboardSchema.parse(JSON.parse(await readFile(storyboard, "utf8")));
       const prepared = path.join(directory, "preview.prepared.json");
       await command(
         "prepare-sample",
         [
+          "--preview",
           "--provider",
           request.speechProvider,
           "--input",
-          previewInput,
+          storyboard,
           "--config",
           config,
           "--output",
@@ -200,6 +226,7 @@ export async function execute(id: string, revision: number) {
           config,
           "--output",
           prepared,
+          ...(existsSync(prepared) ? ["--reuse-audio"] : []),
         ],
         1800000,
         speechEnv,

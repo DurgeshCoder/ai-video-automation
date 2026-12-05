@@ -7,7 +7,7 @@ ENV REMOTION_BROWSER_EXECUTABLE=/usr/bin/chromium
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY --chown=node:node . .
-RUN npx prisma generate && npm run dashboard:build && mkdir -p output public/audio public/uploads node_modules/.cache && chown -R node:node output public/audio public/uploads src/generated node_modules/.cache
+RUN npx prisma generate && npm run dashboard:build && npm run video:bundle && mkdir -p output public/audio public/uploads node_modules/.cache && chown -R node:node output public/audio public/uploads src/generated node_modules/.cache dist
 USER node
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["npm", "run", "api"]

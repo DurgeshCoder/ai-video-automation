@@ -212,3 +212,11 @@ The worker restart interrupted an existing LangChain/LangGraph render (job 0293c
 - Source prompt v4 and wire schema tested with mocked Responses API fixtures; live generated cue/visual compliance remains unverified. No claim of factual validation or upgrade to all eight scene renderers.
 - Final Docker build/format passed; API and worker recreated only after confirming zero queued/running jobs. 15 saved Postman requests / 31 assertions passed, including resolved motion style. Browser verified Focus selected and Classic available in an existing brand editor, then returned without saving; no captured console errors. Logs: production-motion-postman.log, production-motion-deploy.log, production-motion-format.log.
 
+## Cached render asset regression — 2026-12-05
+
+- Baseline Docker typecheck and 89 tests passed (`output/render-fix-baseline.log`). Fix typecheck and 90 tests passed (`output/render-fix-final-checks.log`); new regression verifies post-build audio/logo assets and preserves compiled bundle content.
+- Actual failed job ee6c05aa-f81d-4cb0-ad34-a948d958aa09 had mounted audio/logo files missing from `dist/video-bundle/public`; renderer reported uploaded-logo HTTP 404.
+- Separate render reused the exact prepared audio/config: `output/render-fix-review.mp4`, 1924 frames, 1080×1920 at 30 FPS, 64.149 seconds, H.264/AAC. Full FFmpeg decode passed; first and third scene frames visually checked with uploaded logo visible. Log: `output/render-fix-review.log`.
+- Rebuilt Docker image and recreated only idle worker after confirming no queued/running jobs. Operator preflight verified storyboard, speech identity, approved preview hash and all seven track cache keys; authenticated retry accepted at attempt 3 (`output/render-retry-preflight.log`). No approval or retry-limit reset.
+- Recovery completed through normal worker verification/storage. API reports `completed`, no error, MP4 SHA-256 `322103bd867d59269a443dda8f28498beefccec08598e5587a87d9c409a23aa1` (same as standalone verified render). Authenticated video range download returned 206, video/mp4, bytes 0–31 of 19,310,628. Existing paid narration was reused; no publication performed.
+

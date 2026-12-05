@@ -4,10 +4,10 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { bundle } from "@remotion/bundler";
 import { selectComposition, renderStill } from "@remotion/renderer";
 import { RenderDataSchema } from "../src/domain/storyboard";
 import { reviewFrames } from "../src/domain/review";
+import { resolveVideoBundle } from "./video-bundle";
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
@@ -26,10 +26,7 @@ assert(values.baseline, "--baseline is required");
 const inputProps = RenderDataSchema.parse(
   JSON.parse(await readFile(values.input, "utf8")),
 );
-const serveUrl = await bundle({
-  entryPoint: path.resolve("src/video/index.ts"),
-  publicDir: path.resolve("public"),
-});
+const serveUrl = await resolveVideoBundle();
 const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE || undefined;
 const composition = await selectComposition({
   serveUrl,

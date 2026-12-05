@@ -264,3 +264,11 @@ User rejected the green dashboard theme. Use neutral white/slate surfaces, graph
 - Validation: 83 tests/typecheck; cached accepted Redis ElevenLabs audio used for separate 515-frame portrait/alternate-brand landscape renders, 17.173s container, full decode passed. `scripts/prepare-motion-review.ts`, `docs/PRODUCTION_MOTION.md`, `output/production-motion/` hold reproduction/evidence. No original MP4 overwritten.
 - Deployed API/worker after checking no active jobs. Docker build/format and 31 Postman assertions passed. Browser verified Focus/Classic in brand editor without saving changes. Future OpenAI prompt compliance remains a live verification gate.
 
+# Render asset recovery — 2026-12-05
+
+- Cached Remotion bundles must refresh mounted `public/` media before rendering. Docker image-time public snapshots omit later uploaded logos and narration; this caused logo HTTP 404 and `render_failed` for job ee6c05aa-f81d-4cb0-ad34-a948d958aa09.
+- `scripts/video-bundle.ts` copies current assets on cache hits; `tests/video-bundle.test.ts` covers post-build uploads/audio and refreshed content without replacing compiled files.
+- Pipeline retries pass `--reuse-audio` when prepared data exists. Existing CLI identity/context validation remains mandatory. `scripts/retry-cached-render.ts` is an explicit operator preflight/retry helper, not automatic paid-provider retry or an approval bypass.
+- Docker baseline 89 tests; fix 90 tests and typecheck passed. Separate 1924-frame portrait render passed full decode; logo and representative scenes reviewed. See docs/VERIFICATION.md for recovery evidence.
+- Original ChatGPT job recovered to completed on attempt 3 using seven existing tracks; authenticated video download returned 206. Do not retry it again. API/publisher were not restarted and no publishing occurred.
+

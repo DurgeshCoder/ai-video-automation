@@ -115,3 +115,30 @@ test("per-job speech options override defaults without mutating environment", ()
     else process.env.ELEVENLABS_VOICE_ID = oldVoice;
   }
 });
+test("elevenlabs provider passes adjacent scene context when provided", async () => {
+  const oldKey = process.env.ELEVENLABS_API_KEY,
+    oldVoice = process.env.ELEVENLABS_VOICE_ID;
+  process.env.ELEVENLABS_API_KEY = "test-secret";
+  process.env.ELEVENLABS_VOICE_ID = "test-voice";
+  let sentBody: any;
+  try {
+    const provider = new ElevenLabsProvider(async (_url, init) => {
+      sentBody = JSON.parse(String(init?.body));
+      return new Response("test-secret", { status: 401 });
+    });
+    await assert.rejects(
+      provider.generate("test-ctx", "hello", {
+        previousText: "Before scene",
+        nextText: "After scene",
+      }),
+      /^Error: ElevenLabs HTTP 401/,
+    );
+    assert.equal(sentBody.previous_text, "Before scene");
+    assert.equal(sentBody.next_text, "After scene");
+  } finally {
+    if (oldKey === undefined) delete process.env.ELEVENLABS_API_KEY;
+    else process.env.ELEVENLABS_API_KEY = oldKey;
+    if (oldVoice === undefined) delete process.env.ELEVENLABS_VOICE_ID;
+    else process.env.ELEVENLABS_VOICE_ID = oldVoice;
+  }
+});

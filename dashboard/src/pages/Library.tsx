@@ -17,6 +17,7 @@ import { JobTable } from "../Jobs";
 const filters = [
   ["", "All videos"],
   ["completed", "Ready"],
+  ["awaiting_script_approval", "Script review"],
   ["awaiting_audio_approval", "Needs approval"],
   ["running", "In production"],
   ["queued", "Queued"],

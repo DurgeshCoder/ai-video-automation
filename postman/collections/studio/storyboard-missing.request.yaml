@@ -1,0 +1,11 @@
+$kind: http-request
+name: Missing storyboard returns 404
+order: 11500
+method: GET
+url: '{{baseUrl}}/v1/jobs/00000000-0000-4000-8000-000000000000/storyboard'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Missing job storyboard returns 404', () => pm.response.to.have.status(404));
+      pm.test('Safe storyboard missing error', () => pm.expect(pm.response.json().error).to.eql('storyboard_not_found'));

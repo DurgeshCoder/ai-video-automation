@@ -53,7 +53,16 @@ export function SceneVisual({
     case "code": {
       const variant = scene.variant ?? config.templates.code;
       const Component = codeRegistry[variant];
-      return <Component scene={scene} duration={duration} variant={variant} />;
+      return (
+        <Component
+          scene={scene}
+          duration={duration}
+          variant={variant}
+          audioSeconds={audioSeconds}
+          words={words}
+          timing={timing}
+        />
+      );
     }
     case "quiz": {
       const variant = scene.variant ?? config.templates.quiz;
@@ -82,14 +91,29 @@ export function SceneVisual({
       const Component = featuresRegistry[variant];
       return (
         <FittedContent>
-          <Component scene={scene} variant={variant} />
+          <Component
+            scene={scene}
+            variant={variant}
+            audioSeconds={audioSeconds}
+            words={words}
+            timing={timing}
+          />
         </FittedContent>
       );
     }
     case "text": {
       const variant = scene.variant ?? config.templates.text;
       const Component = textRegistry[variant];
-      return <Component scene={scene} duration={duration} variant={variant} />;
+      return (
+        <Component
+          scene={scene}
+          duration={duration}
+          variant={variant}
+          audioSeconds={audioSeconds}
+          words={words}
+          timing={timing}
+        />
+      );
     }
   }
 }

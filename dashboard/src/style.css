@@ -1055,7 +1055,8 @@
   border-color: #dbeafe;
 }
 
-.status-badge-awaiting_audio_approval {
+.status-badge-awaiting_audio_approval,
+.status-badge-awaiting_script_approval {
   background: #fffbeb;
   color: #b45309;
   border-color: #fde68a;
@@ -3078,7 +3079,7 @@
   color: #b0cbff;
   border-color: #3a527c;
 }
-.dark .status-badge-awaiting_audio_approval {
+.dark :is(.status-badge-awaiting_audio_approval, .status-badge-awaiting_script_approval) {
   background: #3b3020;
   color: #f1d294;
   border-color: #695535;

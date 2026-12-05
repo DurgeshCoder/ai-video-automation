@@ -84,13 +84,13 @@ function SceneView({
     <AbsoluteFill
       style={{
         opacity:
-          (transition === "fade"
-            ? interpolate(time, [0, 12], [0, 1], clamp)
-            : 1) *
+          (transition === "none"
+            ? 1
+            : interpolate(time, [0, 8], [0, 1], clamp)) *
           (1 - exit),
         transform:
           transition === "slide"
-            ? `translateX(${(1 - entry) * 80 - exit * 60}px)`
+            ? `translateX(${(1 - entry) * 55 - exit * 45}px)`
             : undefined,
       }}
     >
@@ -295,7 +295,7 @@ function VideoBody({ data }: { data: RenderData }) {
         ...themeVariables(config),
         background: "var(--background)",
         color: "var(--text)",
-        fontFamily: config.brand.fontFamily,
+        fontFamily: `"${config.brand.fontFamily}", "Noto Sans", "Noto Sans Devanagari", sans-serif`,
         overflow: "hidden",
       }}
     >

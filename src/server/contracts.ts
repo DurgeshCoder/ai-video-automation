@@ -25,6 +25,7 @@ export const JobRequestSchema = z.strictObject({
   selection: SelectionSchema.optional(),
   speechOptions: SpeechOptionsSchema.optional(),
   openaiModel: ModelIdSchema.optional(),
+  reviewScript: z.boolean().default(false),
 });
 export type JobRequest = z.infer<typeof JobRequestSchema>;
 export const JobId = z.string().uuid();

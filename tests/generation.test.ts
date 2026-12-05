@@ -30,7 +30,20 @@ async function fixture() {
         ...(scene.type === "title" || scene.type === "outro"
           ? { hero: scene.hero ?? null }
           : {}),
-        ...(scene.type === "text" ? { timer: scene.timer ?? null } : {}),
+        ...(scene.type === "text"
+          ? { timer: scene.timer ?? null, pointCues: scene.pointCues ?? null }
+          : {}),
+        ...(scene.type === "code"
+          ? { lineCues: scene.lineCues ?? null }
+          : {}),
+        ...(scene.type === "features"
+          ? {
+              items: scene.items.map((item) => ({
+                ...item,
+                cue: item.cue ?? null,
+              })),
+            }
+          : {}),
         ...(scene.type === "diagram"
           ? {
               edges: scene.edges.map((edge) => ({
@@ -386,3 +399,28 @@ test("request and output mismatches are rejected", async () => {
     validateDraft(f, { ...request, channel: "Different brand" }),
   );
 });
+test("service runs one bounded repair pass when semantic validation fails", () =>
+  withDirectory(async (rootDir) => {
+    const valid = fromWire(await fixture());
+    const bad = structuredClone(valid);
+    bad.storyboard.channel = "Wrong channel";
+    let repairedWith = "";
+    const p: StoryboardProvider = {
+      name: "openai",
+      async generate() {
+        return { model: "test-model", draft: bad };
+      },
+      async repair(_req, _draft, err) {
+        repairedWith = err;
+        return { model: "test-model", draft: valid };
+      },
+    };
+    const res = await runGeneration(request, p, { rootDir });
+    assert.equal(res.provider, "openai");
+    assert.match(repairedWith, /Wrong|Expected topic/);
+    const job = JSON.parse(
+      await readFile(path.join(res.directory, "job.json"), "utf8"),
+    );
+    assert.equal(job.state, "completed");
+    assert.equal(job.attempts[0].repaired, true);
+  }));

@@ -10,9 +10,13 @@ import { assetsRouter } from "./admin/assets";
 import { brandsRouter, resolveSelection, SelectionError } from "./admin/brands";
 import express from "express";
 import { timingSafeEqual, createHash } from "node:crypto";
-import { realpath } from "node:fs/promises";
+import { realpath, readFile, writeFile, rename } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { StoryboardSchema } from "../domain/storyboard";
+import { validateLayoutBounds } from "../domain/layout";
+import { SeoSchema, estimateSeconds } from "../generation/contracts";
+import { archiveJob } from "./integrations/storage";
 import {
   JobRequestSchema,
   JobId,
@@ -96,7 +100,12 @@ export function createApp(token: string) {
     const resolved = await resolveSelection(request);
     try {
       job = await db.videoJob.create({
-        data: { idempotencyKey: key, requestHash: hash, request: resolved },
+        data: {
+          idempotencyKey: key,
+          requestHash: hash,
+          request: resolved,
+          phase: request.reviewScript ? "script" : "preview",
+        },
       });
     } catch (e) {
       if ((e as { code?: string }).code !== "P2002") throw e;
@@ -147,6 +156,144 @@ export function createApp(token: string) {
         await db.publication.findUnique({ where: { jobId: job.id } }),
       ),
     );
+  });
+  app.get("/v1/jobs/:id/storyboard", async (req, res) => {
+    const id = JobId.parse(req.params.id);
+    const job = await db.videoJob.findUnique({ where: { id } });
+    if (!job || ["deleted", "deleting"].includes(job.status) || !job.generationDir) {
+      res.status(404).json({ error: "storyboard_not_found" });
+      return;
+    }
+    const root = await realpath("output");
+    const genDir = await realpath(job.generationDir);
+    if (!genDir.startsWith(root + path.sep))
+      throw new Error("Unsafe generation directory");
+    const [storyboardRaw, seoRaw, reviewRaw] = await Promise.all([
+      readFile(path.join(genDir, "storyboard.json"), "utf8"),
+      readFile(path.join(genDir, "seo.json"), "utf8").catch(() => "null"),
+      readFile(path.join(genDir, "review.json"), "utf8").catch(() => "null"),
+    ]);
+    res.json({
+      storyboard: StoryboardSchema.parse(JSON.parse(storyboardRaw)),
+      seo: JSON.parse(seoRaw),
+      review: JSON.parse(reviewRaw),
+      editable: [
+        "awaiting_script_approval",
+        "awaiting_audio_approval",
+        "failed",
+      ].includes(job.status),
+    });
+  });
+  app.put("/v1/jobs/:id/storyboard", async (req, res) => {
+    const id = JobId.parse(req.params.id);
+    const job = await db.videoJob.findUnique({ where: { id } });
+    if (!job || ["deleted", "deleting"].includes(job.status) || !job.generationDir) {
+      res.status(404).json({ error: "storyboard_not_found" });
+      return;
+    }
+    if (
+      ![
+        "awaiting_script_approval",
+        "awaiting_audio_approval",
+        "failed",
+      ].includes(job.status)
+    ) {
+      res.status(409).json({ error: "storyboard_edit_conflict" });
+      return;
+    }
+    const payload = z
+      .strictObject({
+        storyboard: StoryboardSchema,
+        seo: SeoSchema.optional(),
+      })
+      .parse(req.body);
+    const jobReq = JobRequestSchema.parse(job.request);
+    try {
+      validateLayoutBounds(payload.storyboard, jobReq.generation.format);
+    } catch {
+      res.status(400).json({ error: "layout_overflow" });
+      return;
+    }
+    const root = await realpath("output");
+    const genDir = await realpath(job.generationDir);
+    if (!genDir.startsWith(root + path.sep))
+      throw new Error("Unsafe generation directory");
+    const writeJson = async (file: string, data: unknown) => {
+      const target = path.join(genDir, file);
+      await writeFile(target + ".tmp", JSON.stringify(data, null, 2) + "\n");
+      await rename(target + ".tmp", target);
+    };
+    await writeJson("storyboard.json", payload.storyboard);
+    if (payload.seo) await writeJson("seo.json", payload.seo);
+    const estimated = estimateSeconds(payload.storyboard);
+    let reviewData: Record<string, unknown> = {
+      status: "required",
+      publishApproved: false,
+      estimatedSeconds: estimated,
+    };
+    try {
+      const existingReview = JSON.parse(
+        await readFile(path.join(genDir, "review.json"), "utf8"),
+      );
+      reviewData = { ...existingReview, estimatedSeconds: estimated };
+    } catch {
+      /* no existing review file */
+    }
+    await writeJson("review.json", reviewData);
+    await archiveJob(id, path.resolve("output/jobs", id));
+    const resetToPreview = job.status === "awaiting_audio_approval";
+    const updated = await db.videoJob.updateMany({
+      where: { id, revision: job.revision, status: job.status },
+      data: resetToPreview
+        ? {
+            status: "queued",
+            stage: "previewing",
+            phase: "preview",
+            previewPath: null,
+            previewSha256: null,
+            approvedPreviewSha256: null,
+            dispatchPending: true,
+            revision: { increment: 1 },
+          }
+        : { revision: { increment: 1 } },
+    });
+    if (!updated.count) {
+      res.status(409).json({ error: "storyboard_edit_conflict" });
+      return;
+    }
+    if (resetToPreview) void dispatch().catch(() => {});
+    const freshJob = await db.videoJob.findUniqueOrThrow({ where: { id } });
+    res.json({
+      storyboard: payload.storyboard,
+      seo: payload.seo ?? null,
+      review: reviewData,
+      job: publicJob(
+        freshJob,
+        await db.publication.findUnique({ where: { jobId: id } }),
+      ),
+    });
+  });
+  app.post("/v1/jobs/:id/approve-script", async (req, res) => {
+    const id = JobId.parse(req.params.id);
+    z.strictObject({}).parse(req.body);
+    const result = await db.videoJob.updateMany({
+      where: { id, status: "awaiting_script_approval" },
+      data: {
+        status: "queued",
+        stage: "previewing",
+        phase: "preview",
+        dispatchPending: true,
+        revision: { increment: 1 },
+      },
+    });
+    if (!result.count) {
+      res.status(409).json({ error: "approval_conflict" });
+      return;
+    }
+    void dispatch().catch(() => {});
+    res
+      .status(202)
+      .json(publicJob(await db.videoJob.findUniqueOrThrow({ where: { id } })));
   });
   app.post("/v1/jobs/:id/approve-audio", async (req, res) => {
     const id = JobId.parse(req.params.id),

@@ -67,6 +67,7 @@ export function Field({
 export function Badge({ status }: { status: string }) {
   const label: Record<string, string> = {
     completed: "Ready to review",
+    awaiting_script_approval: "Script review",
     awaiting_audio_approval: "Needs approval",
     running: "In production",
     queued: "Queued",

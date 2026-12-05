@@ -165,3 +165,9 @@ The motion-v2 preview adds progressive node reveals, directional packet trails, 
 
 Production diagram templates now support the focus style and narration-word cues. Choose **Diagram animation → Focus** in presentation settings; choose **Classic** to retain the earlier renderer. See [production motion](docs/PRODUCTION_MOTION.md) for timing audits, fallback behavior and cached-audio verification commands.
 
+# Cached render assets
+
+The prebuilt Remotion bundle refreshes its `public/` assets before each cached render so newly uploaded logos and generated speech are available without rebuilding the image. Render retries reuse matching prepared audio; narration, voice identity and context cache keys still have to match.
+
+For a failed ElevenLabs render, an operator can validate cached tracks without provider calls using `docker compose run --rm tools node --import tsx scripts/retry-cached-render.ts JOB_UUID`. Add `--retry` to submit the existing authenticated retry endpoint after validation; normal attempt limits and approval checks remain enforced. Rebuild the tools image after changing scripts.
+

@@ -179,11 +179,16 @@ export function Settings({
                       change("brand", "fontFamily", e.target.value)
                     }
                   >
-                    {["Arial", "Verdana", "Georgia", "Trebuchet MS"].map(
-                      (x) => (
-                        <option key={x}>{x}</option>
-                      ),
-                    )}
+                    {[
+                      "Noto Sans",
+                      "Arial",
+                      "Verdana",
+                      "Georgia",
+                      "Trebuchet MS",
+                      "DejaVu Sans",
+                    ].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
                   </select>
                 </Field>
               </div>
@@ -263,6 +268,18 @@ export function Settings({
                     <option value="focus">Focus · progressive flow</option>
                     <option value="classic">Classic · original motion</option>
                   </select>
+                </Field>
+                <Field label="Scene end pause (frames)">
+                  <Input
+                    type="number"
+                    className="bg-white tabular-nums"
+                    min={4}
+                    max={30}
+                    value={config.motion.scenePaddingFrames}
+                    onChange={(e) =>
+                      change("motion", "scenePaddingFrames", +e.target.value)
+                    }
+                  />
                 </Field>
               </div>
               <div className="mt-5 divide-y divide-zinc-100 border-t border-zinc-100 pt-2">

@@ -7,7 +7,9 @@ import {
   staticFile,
 } from "remotion";
 import { useDesign, useMotionFrame } from "./DesignContext";
-import type { Scene } from "../domain/storyboard";
+import type { Scene, RenderData } from "../domain/storyboard";
+import { activeCodeLine, textPointsTiming } from "../domain/motion-timing";
+import { tokenizeCodeLine } from "./syntax";
 export const GREEN = "var(--accent)",
   CYAN = "var(--secondary)";
 export const clamp = {
@@ -133,14 +135,18 @@ export function Hero({
           key={label}
           style={{
             position: "absolute",
-            left: i === 0 ? 5 : i === 1 ? 650 : 20,
-            top: i === 0 ? 100 : i === 1 ? 300 : 600,
-            padding: "18px 24px",
+            ...(i === 0
+              ? { left: 16, top: 44 }
+              : i === 1
+                ? { right: 16, top: 150 }
+                : { left: 28, bottom: 36 }),
+            maxWidth: 320,
+            padding: "16px 22px",
             background: "var(--surface)",
             border: "1px solid var(--border)",
             borderRadius: 16,
-            fontFamily: "monospace",
-            fontSize: 24,
+            fontFamily: "'DejaVu Sans Mono', monospace",
+            fontSize: 23,
             color: i === 1 ? CYAN : GREEN,
             transform: `translateY(${(1 - appear(f, 20 + i * 12)) * 70 + Math.sin(f / 22 + i) * 8}px)`,
             opacity: clamp01((f - 20 - i * 12) / 15),
@@ -332,18 +338,28 @@ export function CodePanel({
   scene,
   duration,
   variant,
+  audioSeconds,
+  words,
+  timing,
 }: {
   scene: Extract<Scene, { type: "code" }>;
   duration: number;
   variant: "editor" | "minimal";
+  audioSeconds?: number;
+  words?: RenderData["tracks"][number]["words"];
+  timing?: "estimated" | "aligned";
 }) {
   const f = useMotionFrame();
   const time = useCurrentFrame();
   const config = useDesign();
   const lines = scene.code.split("\n");
-  const active = Math.min(
-    lines.length - 1,
-    Math.floor((time / duration) * lines.length),
+  const active = activeCodeLine(
+    scene,
+    lines.length,
+    time / 30,
+    audioSeconds ?? duration / 30,
+    words,
+    timing,
   );
   return (
     <div
@@ -378,6 +394,7 @@ export function CodePanel({
       </div>
       <pre
         style={{
+          fontFamily: "'DejaVu Sans Mono', monospace",
           fontSize: 25,
           lineHeight: 2.05,
           margin: 0,
@@ -407,24 +424,26 @@ export function CodePanel({
             >
               {i + 1}
             </span>
-            {line
-              .split(/('.*?'|\b(?:const|await|if|return)\b|\b\d+\b)/g)
-              .map((v, j) => (
-                <span
-                  key={j}
-                  style={{
-                    color: /^'/.test(v)
+            {tokenizeCodeLine(line).map((token, j) => (
+              <span
+                key={j}
+                style={{
+                  color:
+                    token.kind === "string"
                       ? GREEN
-                      : /^(const|await|if|return)$/.test(v)
+                      : token.kind === "keyword"
                         ? "var(--keyword)"
-                        : /^\d+$/.test(v)
+                        : token.kind === "number"
                           ? "var(--number)"
-                          : "var(--text)",
-                  }}
-                >
-                  {v}
-                </span>
-              ))}
+                          : token.kind === "comment"
+                            ? "var(--muted)"
+                            : "var(--text)",
+                  fontStyle: token.kind === "comment" ? "italic" : "normal",
+                }}
+              >
+                {token.text}
+              </span>
+            ))}
           </div>
         ))}
       </pre>
@@ -445,15 +464,29 @@ export function Points({
   scene,
   duration,
   variant,
+  audioSeconds,
+  words,
+  timing,
 }: {
   scene: Extract<Scene, { type: "text" }>;
   duration: number;
   variant: "cards" | "list";
+  audioSeconds?: number;
+  words?: RenderData["tracks"][number]["words"];
+  timing?: "estimated" | "aligned";
 }) {
   const f = useMotionFrame();
   const time = useCurrentFrame();
   const config = useDesign();
   const p = Math.min(1, time / duration);
+  const cuePlan =
+    scene.pointCues?.length === scene.points.length
+      ? textPointsTiming(scene, audioSeconds ?? duration / 30, words, timing)
+      : null;
+  const activeStep =
+    cuePlan?.source === "aligned"
+      ? cuePlan.steps.findIndex((s) => time / 30 >= s.start && time / 30 < s.end)
+      : -1;
   return (
     <div>
       {scene.timer && (
@@ -508,29 +541,44 @@ export function Points({
           </div>
         </div>
       )}
-      {scene.points.map((point, i) => (
-        <div
-          key={point}
-          style={{
-            padding: 26,
-            marginBottom: 18,
-            borderRadius: 22,
-            background: variant === "cards" ? "var(--surface)" : "transparent",
-            border: variant === "cards" ? "1px solid var(--border)" : "none",
-            borderBottom: "1px solid var(--border)",
-            display: "flex",
-            alignItems: "center",
-            gap: 24,
-            transform: `translateX(${(1 - appear(f, 15 + i * 18)) * 100}px)`,
-            opacity: clamp01((f - 15 - i * 18) / 15),
-          }}
-        >
-          <div style={{ color: GREEN, fontSize: 40, fontWeight: 900 }}>
-            0{i + 1}
+      {scene.points.map((point, i) => {
+        const delayFrames =
+          cuePlan?.source === "aligned"
+            ? Math.max(0, Math.round(cuePlan.steps[i].start * 30) - 4)
+            : 15 + i * 18;
+        const highlighted = i === activeStep;
+        return (
+          <div
+            key={point}
+            style={{
+              padding: 26,
+              marginBottom: 18,
+              borderRadius: 22,
+              background:
+                highlighted
+                  ? "var(--surfaceRaised)"
+                  : variant === "cards"
+                    ? "var(--surface)"
+                    : "transparent",
+              border:
+                variant === "cards" || highlighted
+                  ? `1px solid ${highlighted ? "var(--accent)" : "var(--border)"}`
+                  : "none",
+              borderBottom: "1px solid var(--border)",
+              display: "flex",
+              alignItems: "center",
+              gap: 24,
+              transform: `translateX(${(1 - appear(f, delayFrames)) * 100}px)`,
+              opacity: clamp01((f - delayFrames) / 15),
+            }}
+          >
+            <div style={{ color: GREEN, fontSize: 40, fontWeight: 900 }}>
+              0{i + 1}
+            </div>
+            <div style={{ fontSize: 30, lineHeight: 1.4 }}>{point}</div>
           </div>
-          <div style={{ fontSize: 30, lineHeight: 1.4 }}>{point}</div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

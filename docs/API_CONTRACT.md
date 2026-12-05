@@ -71,3 +71,12 @@ Deletion atomically fences retries/approvals using status and revision. Cleanup 
 
 Presentation configs now accept optional `motion.diagramStyle: "focus" | "classic"` (default focus). Existing callers may omit it. New fields are returned in resolved settings/config snapshots; no route, authentication or publishing behavior changed. Diagram storyboard edges accept optional `cue` (1–100 characters); if any cue is supplied, every edge must have a non-overlapping phrase from narration, in narration order. Historical no-cue storyboards remain valid. OpenAI's private wire schema uses required nullable cue and normalizes null away. See docs/PRODUCTION_MOTION.md for actual versus estimated timing and render audit artifacts.
 
+## Script review, cue sync & pacing extension
+
+- `JobRequestSchema` accepts optional `reviewScript` (boolean, defaults `false` for API compatibility). When `true`, jobs pause after storyboard generation at `status: "awaiting_script_approval"` (`stage: "script_review"`) before generating voiceover.
+- `GET /v1/jobs/:id/storyboard`: authenticated read of `{storyboard, seo, review, editable}`. Returns 404 if not generated yet or deleted.
+- `PUT /v1/jobs/:id/storyboard`: validates `{storyboard, seo?}` against `StoryboardSchema`, `SeoSchema`, and `validateLayoutBounds` (overflow returns 400 `layout_overflow`). Allowed when `status` is `awaiting_script_approval`, `awaiting_audio_approval`, or `failed`; editing while `awaiting_audio_approval` clears old preview hashes and re-queues Scene 1 voice preview.
+- `POST /v1/jobs/:id/approve-script`: `{}`; transitions `awaiting_script_approval` → `queued` (`stage: "previewing"`, `phase: "preview"`).
+- `VideoConfigSchema.motion` adds optional `scenePaddingFrames` (4–30, default `12`) and `brand.fontFamily` adds `"Noto Sans"` (default) and `"DejaVu Sans"`.
+- `text` scenes accept optional `pointCues`, `code` scenes accept optional `lineCues`, and `features.items` accept optional `cue` in narration order.
+

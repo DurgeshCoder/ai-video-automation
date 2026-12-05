@@ -2,6 +2,7 @@ import PublishVideo from "./components/PublishVideo";
 import ResourceFields from "./components/ResourceFields";
 import DeleteVideoButton from "./components/DeleteVideoButton";
 import ProductionTimeline from "./components/ProductionTimeline";
+import StoryboardEditor from "./components/StoryboardEditor";
 import {
   applyProductionPreset,
   productionBlockers,
@@ -494,9 +495,21 @@ export function CreateJob({
           <span>→</span>
           <span>{selectedChannel?.name ?? "Destination later"}</span>
           <small>
-            First: audio preview. After your approval: full video and download.
+            {draft.reviewScript
+              ? "First: script review & edit. Then: voice preview → full video."
+              : "First: audio preview. After your approval: full video and download."}
           </small>
         </div>
+        <label className="flex items-center gap-2.5 text-sm text-zinc-700">
+          <input
+            type="checkbox"
+            checked={!!draft.reviewScript}
+            onChange={(e) =>
+              setDraft((d) => ({ ...d, reviewScript: e.target.checked }))
+            }
+          />
+          <span>Review & edit script before generating voiceover</span>
+        </label>
         {error && (
           <div role="alert" className="error-banner">
             <AlertCircle size={16} className="shrink-0" />
@@ -692,9 +705,11 @@ export function JobDetail({
                   <dd>
                     {job.status === "completed"
                       ? "Ready to review"
-                      : job.status === "awaiting_audio_approval"
-                        ? "Awaiting audio approval"
-                        : job.stage.replaceAll("_", " ")}
+                      : job.status === "awaiting_script_approval"
+                        ? "Awaiting script review"
+                        : job.status === "awaiting_audio_approval"
+                          ? "Awaiting audio approval"
+                          : job.stage.replaceAll("_", " ")}
                   </dd>
                 </div>
                 <div>
@@ -739,6 +754,16 @@ export function JobDetail({
                 <div role="alert" className="error-banner mt-4">
                   <AlertCircle size={16} className="shrink-0" />
                   <span>{error}</span>
+                </div>
+              )}
+              {job.status === "awaiting_script_approval" && (
+                <div className="approval-box">
+                  <h3>Review script before voiceover</h3>
+                  <p>
+                    Inspect or edit scenes below, then approve to generate Scene 1
+                    audio preview. No voiceover credits are spent until you
+                    approve.
+                  </p>
                 </div>
               )}
               {job.status === "awaiting_audio_approval" && (
@@ -811,6 +836,14 @@ export function JobDetail({
               )}
             </div>
           </div>
+          <StoryboardEditor
+            job={job}
+            onUpdated={async (next) => {
+              if (next) setJob(next);
+              await changed();
+            }}
+            notify={notify}
+          />
         </div>
       )}
     </Modal>

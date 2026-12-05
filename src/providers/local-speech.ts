@@ -3,10 +3,15 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { z } from "zod";
 import type { TrackSchema } from "../domain/storyboard";
+export type SpeechContext = {
+  previousText?: string;
+  nextText?: string;
+};
 export interface SpeechProvider {
   generate(
     id: string,
     text: string,
+    context?: SpeechContext,
   ): Promise<Omit<z.infer<typeof TrackSchema>, "sceneId">>;
 }
 // Development adapter only. macOS speech is not production Hinglish TTS.
@@ -55,6 +60,8 @@ export class LocalSpeechProvider implements SpeechProvider {
         "error",
         "-i",
         path.join(dir, `${id}.aiff`),
+        "-af",
+        "loudnorm=I=-16:TP=-1.5:LRA=11",
         "-ar",
         "48000",
         "-ac",

@@ -8,7 +8,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { TrackSchema } from "../domain/storyboard";
-import type { SpeechProvider } from "./local-speech";
+import type { SpeechProvider, SpeechContext } from "./local-speech";
 const Alignment = z.object({
   characters: z.array(z.string().min(1)).min(1),
   character_start_times_seconds: z.array(z.number().nonnegative()),
@@ -113,12 +113,17 @@ export class ElevenLabsProvider implements SpeechProvider {
       version: 1,
     });
   }
-  async generate(id: string, text: string) {
+  async generate(id: string, text: string, context: SpeechContext = {}) {
     if (!/^[a-z0-9-]+$/.test(id)) throw new Error("Unsafe scene id");
     const dir = path.resolve("public/audio");
     await mkdir(dir, { recursive: true });
+    const previousText = context.previousText?.trim().slice(-300) || undefined;
+    const nextText = context.nextText?.trim().slice(0, 300) || undefined;
     const digest = createHash("sha256")
-      .update(this.identity + text)
+      .update(
+        this.identity +
+          JSON.stringify({ text, previousText: previousText ?? "", nextText: nextText ?? "" }),
+      )
       .digest("hex");
     const cacheDir = path.resolve("output/speech-cache");
     await mkdir(cacheDir, { recursive: true });
@@ -148,6 +153,8 @@ export class ElevenLabsProvider implements SpeechProvider {
                 text,
                 model_id: this.model,
                 voice_settings: this.settings,
+                ...(previousText ? { previous_text: previousText } : {}),
+                ...(nextText ? { next_text: nextText } : {}),
               }),
               signal: AbortSignal.timeout(90000),
             },
@@ -205,7 +212,20 @@ export class ElevenLabsProvider implements SpeechProvider {
     await writeFile(mp3, Buffer.from(result.audio_base64, "base64"));
     execFileSync(
       "ffmpeg",
-      ["-y", "-v", "error", "-i", mp3, "-ar", "48000", "-ac", "1", wav],
+      [
+        "-y",
+        "-v",
+        "error",
+        "-i",
+        mp3,
+        "-af",
+        "loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-ar",
+        "48000",
+        "-ac",
+        "1",
+        wav,
+      ],
       { timeout: 30000 },
     );
     const durationSeconds = Number(

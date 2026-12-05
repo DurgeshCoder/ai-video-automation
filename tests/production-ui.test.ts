@@ -45,6 +45,12 @@ test("timeline distinguishes queued, approval, active, failed and complete", () 
     productionTimeline({ status: "queued", stage: "speech" })[2].state,
     "done",
   );
+  const scriptWait = productionTimeline({
+    status: "awaiting_script_approval",
+    stage: "script_review",
+  });
+  assert.equal(scriptWait[0].state, "waiting");
+  assert.equal(scriptWait[1].state, "pending");
 });
 test("unknown stage never marks earlier steps complete", () => {
   assert.ok(

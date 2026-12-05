@@ -34,6 +34,7 @@ const scenes = z.union([
     ...base,
     type: z.literal("text"),
     points: z.array(text(90)).min(1).max(4),
+    pointCues: z.array(text(100)).min(1).max(4).nullable(),
     timer: z
       .strictObject({
         seconds: z.number().int().min(1).max(3600),
@@ -74,6 +75,16 @@ const scenes = z.union([
     ...base,
     type: z.literal("code"),
     code: text(450),
+    lineCues: z
+      .array(
+        z.strictObject({
+          line: z.number().int().min(1).max(9),
+          cue: text(100),
+        }),
+      )
+      .min(1)
+      .max(9)
+      .nullable(),
     note: text(90),
     filename: text(36),
   }),
@@ -112,6 +123,7 @@ const scenes = z.union([
           icon: z.string().max(4),
           feature: text(36),
           benefit: text(80),
+          cue: text(100).nullable(),
         }),
       )
       .min(1)
@@ -144,6 +156,14 @@ export function fromWire(raw: unknown) {
           ? {
               edges: s.edges.map(({ cue, ...edge }) => ({
                 ...edge,
+                ...(cue ? { cue } : {}),
+              })),
+            }
+          : {}),
+        ...(s.type === "features"
+          ? {
+              items: s.items.map(({ cue, ...item }) => ({
+                ...item,
                 ...(cue ? { cue } : {}),
               })),
             }

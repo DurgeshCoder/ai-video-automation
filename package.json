@@ -22,7 +22,8 @@
     "worker": "node --import tsx src/server/worker.ts",
     "db:migrate": "prisma migrate deploy",
     "test:api": "node --import tsx scripts/test-api.ts",
-    "dashboard:build": "vite build --config dashboard/vite.config.ts"
+    "dashboard:build": "vite build --config dashboard/vite.config.ts",
+    "video:bundle": "node --import tsx scripts/bundle-video.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

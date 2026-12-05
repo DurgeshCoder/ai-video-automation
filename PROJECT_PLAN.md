@@ -196,3 +196,11 @@ User explicitly expanded scope on 2026-12-05.
 - [ ] Verify newly generated live OpenAI drafts comply with cue/visual guidance; no new paid request made.
 - This milestone upgrades diagram scenes. The other seven template types retain existing rendering; automatic factual verification is not implemented.
 
+## Render failure recovery — 2026-12-05
+
+- [x] Diagnose stale prebuilt public assets (uploaded brand logo exists in mounted public directory but returns 404 from cached bundle).
+- [x] Refresh runtime media on bundle cache hits and regression-test late uploads/audio.
+- [x] Reuse identity-validated prepared audio on render retries; operator preflight verified all seven cached tracks and approved preview.
+- [x] Docker typecheck/90 tests; separate 1080×1920, 30 FPS, 64.149-second H.264/AAC render and full decode passed.
+- [x] Original ChatGPT job recovered to completed through normal worker verification/storage; authenticated MP4 range download passed and output hash matches independently verified render.
+

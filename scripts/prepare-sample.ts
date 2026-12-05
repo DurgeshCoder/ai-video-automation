@@ -11,11 +11,13 @@ import { options } from "./options";
 import { LocalSpeechProvider } from "../src/providers/local-speech";
 const { values } = options();
 try {
-  let storyboard = StoryboardSchema.parse(
+  const fullStoryboard = StoryboardSchema.parse(
     JSON.parse(await readFile(values.input ?? "samples/redis.json", "utf8")),
   );
-  if (values.preview)
-    storyboard = { ...storyboard, scenes: storyboard.scenes.slice(0, 1) };
+  const allScenes = fullStoryboard.scenes;
+  const storyboard = values.preview
+    ? { ...fullStoryboard, scenes: allScenes.slice(0, 1) }
+    : fullStoryboard;
   const output = values.output ?? "public/redis.prepared.json";
   const config = VideoConfigSchema.parse(
     JSON.parse(await readFile(values.config ?? "config/video.json", "utf8")),
@@ -33,9 +35,9 @@ try {
   const identity =
     provider instanceof ElevenLabsProvider
       ? provider.identity
-      : `local-mock:${process.platform}:165:v1`;
+      : `local-mock:${process.platform}:165:loudnorm-v2`;
   const tracks = [];
-  for (const scene of storyboard.scenes) {
+  for (const [i, scene] of storyboard.scenes.entries()) {
     console.log(
       JSON.stringify({
         stage: "speech",
@@ -43,12 +45,23 @@ try {
         provider: mode,
       }),
     );
+    const context = {
+      previousText: allScenes[i - 1]?.narration,
+      nextText: allScenes[i + 1]?.narration,
+    };
     const oldIndex =
       previous?.storyboard.scenes.findIndex(
         (s) => s.id === scene.id && s.narration === scene.narration,
       ) ?? -1;
     const cacheKey = createHash("sha256")
-      .update(identity + scene.narration)
+      .update(
+        identity +
+          JSON.stringify({
+            text: scene.narration,
+            previousText: context.previousText ?? "",
+            nextText: context.nextText ?? "",
+          }),
+      )
       .digest("hex");
     const candidate = oldIndex >= 0 ? previous!.tracks[oldIndex] : undefined;
     const cached =
@@ -59,7 +72,7 @@ try {
     const audioId = scene.id + "-" + cacheKey.slice(0, 12);
     tracks.push({
       sceneId: scene.id,
-      ...(cached ?? (await provider.generate(audioId, scene.narration))),
+      ...(cached ?? (await provider.generate(audioId, scene.narration, context))),
       cacheKey,
     });
   }

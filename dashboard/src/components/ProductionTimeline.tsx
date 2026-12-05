@@ -26,11 +26,13 @@ export default function ProductionTimeline({ job }: { job: Job }) {
               ? "Your video is ready to review"
               : job.status === "failed"
                 ? "Production needs attention"
-                : job.status === "awaiting_audio_approval"
-                  ? "Your voice check is next"
-                  : job.status === "queued"
-                    ? "Waiting for the production worker"
-                    : (current?.title ?? "Preparing your video")}
+                : job.status === "awaiting_script_approval"
+                  ? "Review & edit your script"
+                  : job.status === "awaiting_audio_approval"
+                    ? "Your voice check is next"
+                    : job.status === "queued"
+                      ? "Waiting for the production worker"
+                      : (current?.title ?? "Preparing your video")}
           </h2>
         </div>
         <span className="production-attempt">Attempt {job.attempt} / 3</span>
@@ -72,7 +74,10 @@ export default function ProductionTimeline({ job }: { job: Job }) {
                     done: "Complete",
                     active: "In progress",
                     waiting:
-                      step.id === "approval" ? "Action required" : "Queued",
+                      step.id === "approval" ||
+                      job.status === "awaiting_script_approval"
+                        ? "Action required"
+                        : "Queued",
                     failed: "Stopped at this phase",
                     pending: "Upcoming",
                   }[step.state]

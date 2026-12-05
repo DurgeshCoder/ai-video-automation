@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { VideoConfigSchema, AssetPath } from "./config";
 import { cueTokens, cueIndex } from "./motion-timing";
+
 const text = z.string().trim().min(1).max(90);
+const cueField = z.string().trim().min(1).max(100);
 const base = {
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: text,
@@ -31,8 +33,35 @@ const edge = z.object({
   from: text,
   to: text,
   label: text,
-  cue: z.string().trim().min(1).max(100).optional(),
+  cue: cueField.optional(),
 });
+const lineCue = z.object({
+  line: z.number().int().min(1).max(9),
+  cue: cueField,
+});
+
+function validateOrderedCues(
+  narration: string,
+  cues: (string | undefined)[],
+  pathFor: (index: number) => (string | number)[],
+  message: string,
+  ctx: z.RefinementCtx,
+) {
+  if (!cues.some(Boolean)) return;
+  const tokens = cueTokens(narration);
+  let cursor = 0;
+  for (const [j, cue] of cues.entries()) {
+    const index = cue ? cueIndex(tokens, cue, cursor) : -1;
+    if (index < 0)
+      ctx.addIssue({
+        code: "custom",
+        path: pathFor(j),
+        message,
+      });
+    else cursor = index + cueTokens(cue!).length;
+  }
+}
+
 export const SceneSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
@@ -45,6 +74,7 @@ export const SceneSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("text"),
     points: z.array(text).min(1).max(4),
+    pointCues: z.array(cueField).min(1).max(4).optional(),
     variant: z.enum(["cards", "list"]).optional(),
     timer: z
       .object({
@@ -76,6 +106,7 @@ export const SceneSchema = z.discriminatedUnion("type", [
           s.split("\n").every((l) => l.length <= 46),
         "Maximum 9 lines, 46 characters per line",
       ),
+    lineCues: z.array(lineCue).min(1).max(9).optional(),
     note: text,
     filename: z.string().min(1).max(36).default("example.ts"),
     variant: z.enum(["editor", "minimal"]).optional(),
@@ -139,6 +170,7 @@ export const SceneSchema = z.discriminatedUnion("type", [
           icon: z.string().max(4).default("+"),
           feature: z.string().min(1).max(36),
           benefit: z.string().min(1).max(80),
+          cue: cueField.optional(),
         }),
       )
       .min(1)
@@ -153,6 +185,7 @@ export const SceneSchema = z.discriminatedUnion("type", [
     variant: z.enum(["orbit", "minimal"]).optional(),
   }),
 ]);
+
 export const StoryboardSchema = z
   .object({
     version: z.literal(1),
@@ -165,20 +198,13 @@ export const StoryboardSchema = z
       ctx.addIssue({ code: "custom", message: "Scene IDs must be unique" });
     s.scenes.forEach((scene, i) => {
       if (scene.type === "diagram") {
-        if (scene.edges.some((e) => e.cue)) {
-          const tokens = cueTokens(scene.narration);
-          let cursor = 0;
-          for (const [j, edge] of scene.edges.entries()) {
-            const index = edge.cue ? cueIndex(tokens, edge.cue, cursor) : -1;
-            if (index < 0)
-              ctx.addIssue({
-                code: "custom",
-                path: ["scenes", i, "edges", j, "cue"],
-                message: "All diagram cues must occur in narration order",
-              });
-            else cursor = index + cueTokens(edge.cue!).length;
-          }
-        }
+        validateOrderedCues(
+          scene.narration,
+          scene.edges.map((e) => e.cue),
+          (j) => ["scenes", i, "edges", j, "cue"],
+          "All diagram cues must occur in narration order",
+          ctx,
+        );
         const ids = new Set(scene.nodes.map((n) => n.id));
         if (
           ids.size !== scene.nodes.length ||
@@ -192,11 +218,56 @@ export const StoryboardSchema = z
             message: "Invalid diagram references or duplicate nodes",
           });
       }
+      if (scene.type === "text" && scene.pointCues) {
+        if (scene.pointCues.length !== scene.points.length)
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "pointCues"],
+            message: "pointCues must match the number of points",
+          });
+        else
+          validateOrderedCues(
+            scene.narration,
+            scene.pointCues,
+            (j) => ["scenes", i, "pointCues", j],
+            "All text point cues must occur in narration order",
+            ctx,
+          );
+      }
+      if (scene.type === "code" && scene.lineCues) {
+        const lineCount = scene.code.split("\n").length;
+        scene.lineCues.forEach((lc, j) => {
+          if (lc.line > lineCount)
+            ctx.addIssue({
+              code: "custom",
+              path: ["scenes", i, "lineCues", j, "line"],
+              message: "lineCue references a line beyond the code block",
+            });
+        });
+        validateOrderedCues(
+          scene.narration,
+          scene.lineCues.map((lc) => lc.cue),
+          (j) => ["scenes", i, "lineCues", j, "cue"],
+          "All code line cues must occur in narration order",
+          ctx,
+        );
+      }
+      if (scene.type === "features") {
+        validateOrderedCues(
+          scene.narration,
+          scene.items.map((item) => item.cue),
+          (j) => ["scenes", i, "items", j, "cue"],
+          "All feature cues must occur in narration order",
+          ctx,
+        );
+      }
     });
   });
+
 export type Storyboard = z.infer<typeof StoryboardSchema>;
 export type Scene = z.infer<typeof SceneSchema>;
 export const FPS = 30;
+export const DEFAULT_SCENE_PADDING_FRAMES = 12;
 export const dimensions = {
   short: { width: 1080, height: 1920 },
   landscape: { width: 1920, height: 1080 },
@@ -251,24 +322,27 @@ export const RenderDataSchema = z
       });
   });
 export type RenderData = z.infer<typeof RenderDataSchema>;
+
 export function quizTiming(
   scene: Extract<Scene, { type: "quiz" }>,
   audioSeconds: number,
+  paddingFrames = DEFAULT_SCENE_PADDING_FRAMES,
 ) {
   const countdownStart = Math.ceil(audioSeconds * FPS) + 15;
   const revealStart = countdownStart + scene.countdownSeconds * FPS;
   return {
     countdownStart,
     revealStart,
-    durationInFrames: revealStart + scene.revealSeconds * FPS + 24,
+    durationInFrames: revealStart + scene.revealSeconds * FPS + paddingFrames,
   };
 }
 export function quizState(
   scene: Extract<Scene, { type: "quiz" }>,
   audioSeconds: number,
   frame: number,
+  paddingFrames = DEFAULT_SCENE_PADDING_FRAMES,
 ) {
-  const timing = quizTiming(scene, audioSeconds);
+  const timing = quizTiming(scene, audioSeconds, paddingFrames);
   return {
     phase:
       frame < timing.countdownStart
@@ -286,16 +360,25 @@ export function quizState(
     ...timing,
   };
 }
-export function sceneDuration(scene: Scene, audioSeconds: number) {
+export function sceneDuration(
+  scene: Scene,
+  audioSeconds: number,
+  paddingFrames = DEFAULT_SCENE_PADDING_FRAMES,
+) {
   return scene.type === "quiz"
-    ? quizTiming(scene, audioSeconds).durationInFrames
-    : Math.ceil(audioSeconds * FPS) + 24;
+    ? quizTiming(scene, audioSeconds, paddingFrames).durationInFrames
+    : Math.ceil(audioSeconds * FPS) + paddingFrames;
 }
 export function timeline(data: RenderData) {
+  const padding = data.config.motion.scenePaddingFrames;
   let cursor = 0;
   return data.storyboard.scenes.map((scene, i) => {
     const track = data.tracks[i];
-    const durationInFrames = sceneDuration(scene, track.durationSeconds);
+    const durationInFrames = sceneDuration(
+      scene,
+      track.durationSeconds,
+      padding,
+    );
     const entry = { scene, track, from: cursor, durationInFrames };
     cursor += durationInFrames;
     return entry;

@@ -33,12 +33,32 @@ export class OpenAIStoryboardProvider implements StoryboardProvider {
     });
   }
   async generate(request: GenerationRequest): Promise<ProviderResult> {
+    return this.requestResponse(INSTRUCTIONS, generationInput(request));
+  }
+  async repair(
+    request: GenerationRequest,
+    invalidDraft: unknown,
+    validationError: string,
+  ): Promise<ProviderResult> {
+    const repairInstructions = `${INSTRUCTIONS}
+Your previous JSON draft failed validation. Fix ONLY the reported validation issues while keeping the educational quality and exact topic/channel intact.`;
+    const repairInput = JSON.stringify({
+      request,
+      validationError,
+      previousDraft: invalidDraft,
+    });
+    return this.requestResponse(repairInstructions, repairInput);
+  }
+  private async requestResponse(
+    instructions: string,
+    input: string,
+  ): Promise<ProviderResult> {
     try {
       const response = await this.client.responses.create({
         model: this.settings.model,
         store: false,
-        instructions: INSTRUCTIONS,
-        input: generationInput(request),
+        instructions,
+        input,
         max_output_tokens: this.settings.maxOutputTokens ?? 7000,
         text: { format: zodTextFormat(WireDraftSchema, "video_storyboard") },
       });

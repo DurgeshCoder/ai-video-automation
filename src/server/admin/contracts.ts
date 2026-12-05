@@ -21,6 +21,7 @@ export const ListQuery = z.strictObject({
     .enum([
       "queued",
       "running",
+      "awaiting_script_approval",
       "awaiting_audio_approval",
       "completed",
       "failed",
