@@ -1,0 +1,203 @@
+{
+  "title": "LangChain and LangGraph: different layers",
+  "brand": "AI With Durgesh",
+  "accent": "#8ca5ff",
+  "scenes": [
+    {
+      "eyebrow": "01 / BUILD THE AGENT",
+      "title": "LangChain",
+      "subtitle": "Ready-made agent architecture. Models + tools.",
+      "duration": 7,
+      "nodes": [
+        {
+          "id": "user",
+          "label": "User question",
+          "detail": "Your application",
+          "x": 450,
+          "y": 110,
+          "symbol": "message"
+        },
+        {
+          "id": "agent",
+          "label": "Agent",
+          "detail": "Prebuilt agent loop",
+          "x": 450,
+          "y": 340,
+          "symbol": "model"
+        },
+        {
+          "id": "model",
+          "label": "Model",
+          "detail": "Reason + respond",
+          "x": 185,
+          "y": 610,
+          "symbol": "model"
+        },
+        {
+          "id": "tools",
+          "label": "Tools",
+          "detail": "Search / APIs",
+          "x": 715,
+          "y": 610,
+          "symbol": "tool"
+        }
+      ],
+      "steps": [
+        {
+          "from": "user",
+          "to": "agent",
+          "start": 0.6,
+          "end": 2.2,
+          "label": "request",
+          "status": "A question enters your agent."
+        },
+        {
+          "from": "agent",
+          "to": "model",
+          "start": 2.2,
+          "end": 3.8,
+          "label": "reason",
+          "status": "Connect a model through a common interface."
+        },
+        {
+          "from": "agent",
+          "to": "tools",
+          "start": 3.8,
+          "end": 5.4,
+          "label": "use tools",
+          "status": "Give the agent tools for real work."
+        },
+        {
+          "from": "tools",
+          "to": "agent",
+          "start": 5.4,
+          "end": 7,
+          "label": "result",
+          "bend": 125,
+          "status": "Tool results return to the agent loop."
+        }
+      ],
+      "footer": "The building blocks for an agent application."
+    },
+    {
+      "eyebrow": "02 / CONTROL THE WORKFLOW",
+      "title": "LangGraph",
+      "subtitle": "Stateful orchestration. Branch, loop, checkpoint.",
+      "duration": 9,
+      "nodes": [
+        {
+          "id": "state",
+          "label": "Shared state",
+          "detail": "Context + progress",
+          "x": 450,
+          "y": 100,
+          "symbol": "state"
+        },
+        {
+          "id": "decide",
+          "label": "Decide",
+          "detail": "Choose next step",
+          "x": 450,
+          "y": 340,
+          "symbol": "model"
+        },
+        {
+          "id": "tool",
+          "label": "Run tool",
+          "detail": "Update state",
+          "x": 185,
+          "y": 610,
+          "symbol": "tool"
+        },
+        {
+          "id": "done",
+          "label": "Finish",
+          "detail": "Return answer",
+          "x": 715,
+          "y": 610,
+          "symbol": "check"
+        }
+      ],
+      "steps": [
+        {
+          "from": "state",
+          "to": "decide",
+          "start": 0.5,
+          "end": 2,
+          "label": "read state",
+          "status": "Each step reads the current state."
+        },
+        {
+          "from": "decide",
+          "to": "tool",
+          "start": 2,
+          "end": 3.7,
+          "label": "needs tool",
+          "status": "A condition routes work to a tool."
+        },
+        {
+          "from": "tool",
+          "to": "decide",
+          "start": 3.7,
+          "end": 5.6,
+          "label": "loop back",
+          "bend": -180,
+          "status": "The result loops back for another decision."
+        },
+        {
+          "from": "decide",
+          "to": "state",
+          "start": 5.6,
+          "end": 7.1,
+          "label": "checkpoint",
+          "bend": 160,
+          "status": "With persistence configured, save progress."
+        },
+        {
+          "from": "decide",
+          "to": "done",
+          "start": 7.1,
+          "end": 9,
+          "label": "ready",
+          "status": "When ready, take the completion branch."
+        }
+      ],
+      "footer": "An illustrative workflow—not a fixed built-in graph."
+    },
+    {
+      "eyebrow": "03 / HOW THEY FIT",
+      "title": "Different layers.\nWork together.",
+      "subtitle": "LangChain agents are built on LangGraph.",
+      "duration": 4,
+      "nodes": [
+        {
+          "id": "chain",
+          "label": "LangChain",
+          "detail": "Agent abstractions",
+          "x": 450,
+          "y": 250,
+          "symbol": "model"
+        },
+        {
+          "id": "graph",
+          "label": "LangGraph",
+          "detail": "Orchestration runtime",
+          "x": 450,
+          "y": 570,
+          "symbol": "state"
+        }
+      ],
+      "steps": [
+        {
+          "from": "chain",
+          "to": "graph",
+          "start": 0.5,
+          "end": 3.8,
+          "label": "built on",
+          "status": "Start higher-level; use custom orchestration when needed."
+        }
+      ],
+      "footer": "LangGraph can also be used without LangChain."
+    }
+  ]
+}

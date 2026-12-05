@@ -1,0 +1,3 @@
+CREATE TABLE "BrandProfile" ("id" UUID NOT NULL, "name" TEXT NOT NULL, "config" JSONB NOT NULL, "archived" BOOLEAN NOT NULL DEFAULT false, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "BrandProfile_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "YoutubeChannel" ("id" UUID NOT NULL, "name" TEXT NOT NULL, "identifier" TEXT NOT NULL, "archived" BOOLEAN NOT NULL DEFAULT false, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "YoutubeChannel_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "YoutubeChannel_identifier_key" ON "YoutubeChannel"("identifier");

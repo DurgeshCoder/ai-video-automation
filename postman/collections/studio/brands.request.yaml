@@ -1,0 +1,11 @@
+$kind: http-request
+name: Brand profiles contract
+order: 7000
+method: GET
+url: '{{baseUrl}}/v1/brands'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Brand profiles accessible', () => pm.response.to.have.status(200));
+      pm.test('Profiles contain validated config', () => {const d=pm.response.json();pm.expect(d.items).to.be.an('array');d.items.forEach(b=>{pm.expect(b.config).to.have.property('brand');pm.expect(b.archived).to.be.a('boolean');});});

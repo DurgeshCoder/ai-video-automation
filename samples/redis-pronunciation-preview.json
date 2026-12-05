@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "topic": "Redis pronunciation check",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "pronunciation-devanagari",
+      "type": "title",
+      "title": "Redis pronunciation check",
+      "subtitle": "Hindi script + English technical terms",
+      "narration": "हर request पर वही database query? पहले Redis cache चेक करो। डेटा नहीं मिला, तो cache miss! अब database से डेटा लाओ। अगली request पर डेटा मिल गया, तो cache hit! टी टी एल खत्म होने पर, cached copy expire हो जाती है। सीखते रहिए, Learn Code With दुर्गेश के साथ।"
+    }
+  ]
+}

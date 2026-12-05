@@ -1,0 +1,13 @@
+services:
+  youtube-sim:
+    image: ai-video-studio-postman:local
+    profiles: [tools]
+    working_dir: /workspace
+    volumes:
+      - ./postman:/workspace/postman
+      - ./.postman:/workspace/.postman
+    command: [simulation, run, postman/simulations/youtube/youtube.sim.yaml, --port, '4500', --output, ndjson]
+  tools:
+    network_mode: service:youtube-sim
+    environment:
+      GOOGLE_SIMULATION_URL: http://127.0.0.1:4500/google

@@ -1,0 +1,14 @@
+$kind: http-request
+name: Admin library pagination
+order: 5000
+method: GET
+url: '{{baseUrl}}/v1/jobs?limit=2&offset=0'
+queryParams:
+  limit: '2'
+  offset: '0'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Library request succeeds', () => pm.response.to.have.status(200));
+      pm.test('Pagination is bounded', () => { const d=pm.response.json(); pm.expect(d.items.length).to.be.at.most(2); pm.expect(d.total).to.be.at.least(d.items.length); });

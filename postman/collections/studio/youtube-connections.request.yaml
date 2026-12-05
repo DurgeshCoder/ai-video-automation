@@ -1,0 +1,11 @@
+$kind: http-request
+name: YouTube connection secrecy
+order: 14000
+method: GET
+url: '{{baseUrl}}/v1/youtube/connections'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Request succeeds', () => pm.response.to.have.status(200));
+      pm.test('YouTube connection secrecy', () => { pm.response.json().items.forEach(c=>{pm.expect(c).not.to.have.property('refreshToken');}); });

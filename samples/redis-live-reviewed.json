@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "topic": "How Redis Caching Works",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "title": "Same query. Baar baar?",
+      "subtitle": "Redis caching: database ko do aaram.",
+      "sectionLabel": "THE PROBLEM",
+      "highlightWords": ["query."],
+      "narration": "Har request par wahi database query? Socho, popular product ko hazaar log dekh rahe hain. Har baar database se laana zaroori nahi. Yahin kaam aata hai Redis cache.",
+      "hero": {
+        "title": "REDIS",
+        "subtitle": "Frequently used data, in memory",
+        "symbol": "stack",
+        "cards": ["Less DB load", "Fast reads", "Short-lived data"]
+      }
+    },
+    {
+      "id": "cache-miss",
+      "type": "diagram",
+      "title": "Pehli request: Cache MISS",
+      "sectionLabel": "CACHE ASIDE",
+      "highlightWords": ["MISS"],
+      "narration": "Pehli request par application Redis check karti hai. Data nahi mila? Cache miss! Ab database se product lao, Redis mein copy rakho, aur user ko response do.",
+      "packetLabel": "product:42",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Application",
+          "subtitle": "Checks Redis first",
+          "icon": "</>"
+        },
+        {
+          "id": "redis",
+          "label": "Redis",
+          "subtitle": "MISS \u2192 store copy",
+          "icon": "R"
+        },
+        {
+          "id": "db",
+          "label": "Database",
+          "subtitle": "Source of truth",
+          "icon": "DB"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. GET \u2192 miss"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "2. Read product"
+        },
+        {
+          "from": "db",
+          "to": "app",
+          "label": "3. App caches result"
+        }
+      ]
+    },
+    {
+      "id": "cache-hit",
+      "type": "diagram",
+      "title": "Agli request: Cache HIT",
+      "sectionLabel": "THE FAST PATH",
+      "highlightWords": ["HIT"],
+      "narration": "Agli request par wahi key Redis mein mil gayi. Cache hit! Response cached copy se aata hai. Is read ke liye database query bach gayi. Actual speed workload par depend karti hai.",
+      "packetLabel": "Cached product",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Application",
+          "subtitle": "GET product:42",
+          "icon": "</>"
+        },
+        {
+          "id": "redis",
+          "label": "Redis",
+          "subtitle": "HIT \u2192 return data",
+          "icon": "R"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. Look up key"
+        },
+        {
+          "from": "redis",
+          "to": "app",
+          "label": "2. Return cached copy"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "type": "code",
+      "title": "Pattern in code",
+      "sectionLabel": "NODE.JS \u00b7 ILLUSTRATIVE",
+      "highlightWords": ["code"],
+      "narration": "Code mein pehle cache padho. Key missing ho, tab database call karo. Result ko sixty seconds ki expiry ke saath store karo. Cache hit ho, toh seedha cached data return.",
+      "filename": "product-cache.ts",
+      "code": "const key = \"product:42\";\nconst cached = await redis.get(key);\nif (cached !== null)\n  return JSON.parse(cached);\nconst product = await db.products.find(42);\nawait redis.set(key, JSON.stringify(product),\n  { EX: 60 });\nreturn product;",
+      "note": "Illustrative: connected clients + async handler"
+    },
+    {
+      "id": "freshness",
+      "type": "text",
+      "title": "Fast bhi. Fresh bhi.",
+      "sectionLabel": "TTL + INVALIDATION",
+      "highlightWords": ["Fresh"],
+      "narration": "Dhyaan rahe: cached copy purani ho sakti hai. TTL expiry ke baad next read fresh data laayegi. Product update ho, toh relevant cache key invalidate karo. Redis database ka replacement nahi hai.",
+      "points": [
+        "TTL limits how long a copy stays cached",
+        "On updates, invalidate relevant keys",
+        "Database remains the source of truth"
+      ],
+      "timer": {
+        "seconds": 60,
+        "label": "CACHE TTL",
+        "note": "Illustrative expiry countdown",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "title": "Check. Fetch. Cache.",
+      "sectionLabel": "TAKEAWAY",
+      "highlightWords": ["Cache."],
+      "subtitle": "Learn Code With Durgesh \u00b7 Subscribe for more",
+      "narration": "Bas yaad rakho: cache check, miss par database fetch, phir cache fill. Aise practical backend concepts ke liye Learn Code With Durgesh ko subscribe karo!",
+      "hero": {
+        "title": "CACHE ASIDE",
+        "subtitle": "Fewer repeated database reads",
+        "symbol": "stack",
+        "cards": ["Check cache", "Fetch on miss", "Set expiry"]
+      }
+    }
+  ]
+}

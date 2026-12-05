@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "topic": "How Redis Caching Works",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "title": "How Redis\nCaching Works",
+      "subtitle": "Same request. Less database work.",
+      "narration": "Har request par database query? Redis caching se repeated reads ka kaam kam ho sakta hai. Aao cache aside pattern samjhein.",
+      "highlightWords": ["Redis", "hit"],
+      "hero": {
+        "title": "REDIS",
+        "subtitle": "IN-MEMORY CACHE",
+        "symbol": "stack",
+        "cards": ["GET user:42", "CACHE MISS", "STORE + TTL"]
+      }
+    },
+    {
+      "id": "miss",
+      "type": "diagram",
+      "title": "01 / Cache miss",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "APPLICATION",
+          "subtitle": "REQUEST HANDLER",
+          "icon": "{ }"
+        },
+        {
+          "id": "redis",
+          "label": "REDIS CACHE",
+          "subtitle": "FAST MEMORY",
+          "icon": "\u224b"
+        },
+        {
+          "id": "db",
+          "label": "DATABASE",
+          "subtitle": "PERSISTENT DATA",
+          "icon": "\u25a4"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. GET user:42 \u2192 MISS"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "2. Read from database"
+        },
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "3. Cache result + TTL"
+        }
+      ],
+      "narration": "Pehle application Redis mein key check karti hai. Key nahi mili? Database se data padho. Phir result ko Redis mein expiry ke saath store karo.",
+      "highlightWords": ["Redis", "hit"],
+      "packetLabel": "user:42"
+    },
+    {
+      "id": "hit",
+      "type": "diagram",
+      "title": "02 / Cache hit",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "APPLICATION",
+          "subtitle": "REQUEST HANDLER",
+          "icon": "{ }"
+        },
+        {
+          "id": "redis",
+          "label": "REDIS CACHE",
+          "subtitle": "FAST MEMORY",
+          "icon": "\u224b"
+        },
+        {
+          "id": "db",
+          "label": "DATABASE",
+          "subtitle": "PERSISTENT DATA",
+          "icon": "\u25a4"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. GET user:42"
+        },
+        {
+          "from": "redis",
+          "to": "app",
+          "label": "2. Return cached data"
+        }
+      ],
+      "narration": "Agli request mein key mil gayi. Redis se cached data return karo. Is read ke liye database query ki zaroorat nahi.",
+      "highlightWords": ["Redis", "hit"],
+      "packetLabel": "user:42"
+    },
+    {
+      "id": "code",
+      "type": "code",
+      "title": "The cache-aside pattern",
+      "code": "const key = 'user:42';\nconst cached = await redis.get(key);\nif (cached) return JSON.parse(cached);\n\nconst user = await db.users.find(42);\nawait redis.set(key, JSON.stringify(user),\n  { EX: 60 });\nreturn user;",
+      "note": "Illustrative APIs \u2022 TTL = 60 seconds",
+      "narration": "Code mein pehle cache lookup hai. Miss par database read, phir sixty seconds ke TTL ke saath cache set. Yeh illustrative code hai.",
+      "highlightWords": ["Redis", "hit"],
+      "filename": "cache-aside.ts"
+    },
+    {
+      "id": "ttl",
+      "type": "text",
+      "title": "Fast reads. Freshness matters.",
+      "points": [
+        "TTL limits how long a cached value lives",
+        "Update data? Invalidate or refresh cache",
+        "Cache is a copy, not the source of truth"
+      ],
+      "narration": "Dhyaan rahe, cached data stale ho sakta hai. TTL expiry set karo. Database update hone par cache invalidate ya refresh karo. Freshness ki strategy zaroori hai.",
+      "highlightWords": ["Redis", "hit"],
+      "timer": {
+        "seconds": 60,
+        "label": "Time to live",
+        "note": "Illustrative expiry countdown",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "title": "Check \u2192 Fetch \u2192 Cache",
+      "subtitle": "Subscribe for practical coding lessons",
+      "narration": "Bas yaad rakho: check, fetch, cache. Aise practical coding concepts ke liye Learn Code With Durgesh ko subscribe karo.",
+      "highlightWords": ["Redis", "hit"],
+      "hero": {
+        "title": "REDIS",
+        "subtitle": "IN-MEMORY CACHE",
+        "symbol": "stack",
+        "cards": ["GET user:42", "RETURN DATA", "BUILD BETTER"]
+      }
+    }
+  ]
+}

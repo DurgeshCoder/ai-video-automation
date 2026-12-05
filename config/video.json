@@ -1,0 +1,16 @@
+{
+  "brand": {
+    "channelName": "Learn Code With Durgesh",
+    "logoText": "</>",
+    "headerLabel": "SYSTEM DESIGN",
+    "sectionLabel": "REDIS / EXPLAINED",
+    "fontFamily": "Arial"
+  },
+  "layout": { "showBottomProgress": false },
+  "templates": {
+    "hero": "orbit",
+    "diagram": "triangle",
+    "code": "editor",
+    "text": "cards"
+  }
+}

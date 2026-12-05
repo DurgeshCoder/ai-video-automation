@@ -1,0 +1,72 @@
+{
+  "name": "ai-video-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "studio": "remotion studio src/video/index.ts --props=public/preview.prepared.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "prepare:sample": "node --import tsx scripts/prepare-sample.ts",
+    "render:sample": "node --import tsx scripts/render.ts",
+    "verify": "node --import tsx scripts/verify.ts",
+    "format": "prettier --write src scripts tests samples config package.json tsconfig.json dashboard",
+    "format:check": "prettier --check src scripts tests samples config package.json tsconfig.json dashboard",
+    "configure": "node --import tsx scripts/configure.ts",
+    "visual:check": "node --import tsx scripts/visual-regression.ts",
+    "generate": "node --import tsx scripts/generate.ts",
+    "api": "node --import tsx src/server/api.ts",
+    "worker": "node --import tsx src/server/worker.ts",
+    "db:migrate": "prisma migrate deploy",
+    "test:api": "node --import tsx scripts/test-api.ts",
+    "dashboard:build": "vite build --config dashboard/vite.config.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "bullmq": "6.7.12",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "express": "5.3.0",
+    "ioredis": "5.11.1",
+    "lucide-react": "1.88.0",
+    "openai": "7.71.0",
+    "pg": "8.23.1",
+    "radix-ui": "1.8.2",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "react-router-dom": "7.18.7",
+    "remotion": "4.0.548",
+    "sharp": "0.35.6",
+    "tailwind-merge": "3.7.3",
+    "tw-animate-css": "1.4.0",
+    "zod": "4.6.7",
+    "zustand": "5.1.0",
+    "@aws-sdk/client-s3": "3.1185.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/express": "5.0.6",
+    "@types/node": "22.19.0",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.2.0",
+    "prettier": "3.6.2",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "ws": "8.23.1",
+    "effect": "3.22.1"
+  }
+}

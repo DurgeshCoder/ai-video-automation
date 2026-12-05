@@ -1,0 +1,37 @@
+{
+  "brand": {
+    "channelName": "Learn Code With Durgesh",
+    "logoText": "</>",
+    "headerLabel": "BACKEND IN PRACTICE",
+    "fontFamily": "Arial"
+  },
+  "theme": {
+    "accent": "#7ca7ff",
+    "secondary": "#88d8ff",
+    "background": "#090d17",
+    "surface": "#141c2c",
+    "surfaceRaised": "#1e2b43",
+    "text": "#ffffff",
+    "muted": "#a4b4ce",
+    "border": "#334668",
+    "onAccent": "#091426",
+    "glow": "#162440",
+    "keyword": "#c4a4ff",
+    "number": "#ffcd7e"
+  },
+  "layout": {
+    "showBottomProgress": false,
+    "showSceneNumber": false,
+    "showTitleUnderline": false
+  },
+  "captions": {
+    "wordsPerGroup": 3,
+    "fontSize": 44
+  },
+  "templates": {
+    "hero": "minimal",
+    "diagram": "triangle",
+    "code": "editor",
+    "text": "cards"
+  }
+}

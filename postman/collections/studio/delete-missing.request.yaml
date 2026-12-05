@@ -1,0 +1,11 @@
+$kind: http-request
+name: Delete missing video
+order: 11000
+method: DELETE
+url: '{{baseUrl}}/v1/jobs/00000000-0000-4000-8000-000000000000'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Unknown video returns 404', () => pm.response.to.have.status(404));
+      pm.test('Safe missing error', () => pm.expect(pm.response.json().error).to.eql('not_found'));

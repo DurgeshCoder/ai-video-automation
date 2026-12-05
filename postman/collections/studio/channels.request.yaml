@@ -1,0 +1,11 @@
+$kind: http-request
+name: YouTube destinations contract
+order: 8000
+method: GET
+url: '{{baseUrl}}/v1/channels'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Destinations accessible', () => pm.response.to.have.status(200));
+      pm.test('Destination metadata has no OAuth token', () => {const d=pm.response.json();pm.expect(d.items).to.be.an('array');d.items.forEach(c=>{pm.expect(c).to.have.property('identifier');pm.expect(c).not.to.have.property('accessToken');});});

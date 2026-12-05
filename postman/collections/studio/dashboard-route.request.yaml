@@ -1,0 +1,11 @@
+$kind: http-request
+name: Dashboard deep link
+order: 10000
+method: GET
+url: '{{baseUrl}}/videos'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Dashboard route loads', () => pm.response.to.have.status(200));
+      pm.test('Route serves React shell', () => pm.expect(pm.response.text()).to.include('id="root"'));

@@ -1,0 +1,50 @@
+{
+  "brand": {
+    "channelName": "Durgesh Dev Lab",
+    "logo": "branding/dev-lab.svg",
+    "headerLabel": "ENGINEERING NOTES",
+    "sectionLabel": "CACHE BASICS",
+    "fontFamily": "Verdana"
+  },
+  "theme": {
+    "accent": "#ffbf70",
+    "secondary": "#bca5ff",
+    "background": "#15121e",
+    "surface": "#241c32",
+    "surfaceRaised": "#332744",
+    "text": "#fff5e8",
+    "muted": "#c2b4cc",
+    "border": "#685575",
+    "onAccent": "#271522",
+    "glow": "#382847",
+    "keyword": "#bca5ff",
+    "number": "#ffbf70"
+  },
+  "layout": {
+    "showBottomProgress": false,
+    "showSceneNumber": false,
+    "showTitleUnderline": false,
+    "background": "solid",
+    "titleScale": 0.9
+  },
+  "captions": {
+    "style": "plain",
+    "wordsPerGroup": 3,
+    "fontSize": 38
+  },
+  "motion": {
+    "transition": "fade"
+  },
+  "templates": {
+    "hero": "minimal",
+    "diagram": "row",
+    "code": "minimal",
+    "text": "list",
+    "quiz": "compact",
+    "comparison": "cards",
+    "features": "list"
+  },
+  "labels": {
+    "step": "ACTION"
+  }
+}

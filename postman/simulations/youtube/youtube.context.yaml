@@ -1,0 +1,23 @@
+purpose:
+  stands_in_for: Google OAuth token exchange, channel identity and YouTube resumable video upload.
+  unblocks: Local verification without spending quota or uploading user media publicly.
+assumptions:
+  - id: resumable-offset
+    status: supported
+    claim: Upload status queries return 308 with a committed byte range until complete; completed queries return the video resource.
+    reason: The publisher must continue the same upload session after a transient failure.
+    verification: Local Google HTTP simulation passed token exchange, revoked refresh, channel lookup, approved private upload and 503 transfer resume with one session initiation. Native fetch required redirect manual to expose 308. This verifies our client against the documented stand-in, not live Google authorization. Evidence output/extensions-api-checks.log and output/extensions-simulation.ndjson.
+    source: https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol
+    updated_at: "2026-12-05"
+  - id: live-channel-consent
+    status: unknown
+    claim: The user's OAuth project and channel allow the requested scopes and visibility.
+    reason: User-supplied Google credentials and live consent are required.
+    verification: No live upload or consent performed. Postman owner discovery skipped because CLI is signed out.
+    source: https://developers.google.com/identity/protocols/oauth2/web-server
+    updated_at: "2026-12-05"
+fingerprints:
+  - id: local
+    date: "2026-12-05"
+    commit: null
+    cli: "1.97.2"

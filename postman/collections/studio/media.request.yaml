@@ -1,0 +1,11 @@
+$kind: http-request
+name: Media library contract
+order: 15000
+method: GET
+url: '{{baseUrl}}/v1/media'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Request succeeds', () => pm.response.to.have.status(200));
+      pm.test('Media library contract', () => { pm.expect(pm.response.json().items).to.be.an('array'); });

@@ -1,0 +1,16 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+output
+public/audio
+public/*.prepared.json
+.cache
+src/generated
+postman/skills
+.postman
+
+dist
+
+public/uploads/

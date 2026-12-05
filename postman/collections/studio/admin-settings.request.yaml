@@ -1,0 +1,12 @@
+$kind: http-request
+name: Admin settings contract
+order: 4000
+method: GET
+url: '{{baseUrl}}/v1/settings'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Settings accessible to administrator', () => pm.response.to.have.status(200));
+      pm.test('Defaults have no secret fields', () => { const s=pm.response.json(); pm.expect(s).to.have.property('generation'); pm.expect(s).not.to.have.property('apiKey'); });
+      pm.test('Resolved diagram animation is supported', () => { const s=pm.response.json(); pm.expect(['focus','classic']).to.include(s.config.motion.diagramStyle); });

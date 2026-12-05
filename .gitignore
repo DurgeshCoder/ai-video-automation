@@ -1,0 +1,16 @@
+node_modules/
+output/
+public/audio/
+.env
+.env.*
+!.env.example
+.DS_Store
+.cache/
+
+public/*.prepared.json
+src/generated/
+.postman/cli-session.json
+
+dist/
+
+public/uploads/

@@ -1,0 +1,11 @@
+$kind: http-request
+name: Provider account secrecy
+order: 12000
+method: GET
+url: '{{baseUrl}}/v1/provider-accounts'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Request succeeds', () => pm.response.to.have.status(200));
+      pm.test('Provider account secrecy', () => { pm.response.json().items.forEach(a=>{pm.expect(a).not.to.have.property('secret');pm.expect(a).not.to.have.property('apiKey');}); });

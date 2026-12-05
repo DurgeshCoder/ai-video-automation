@@ -1,0 +1,11 @@
+version: 1
+id: 028cbb37-a24a-46a3-8beb-9bf899c476bc
+name: youtube-contract
+slug: youtube-contract
+protocol: http
+port: 4500
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

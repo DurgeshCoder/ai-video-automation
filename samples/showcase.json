@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "topic": "Redis template showcase",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "title": "How Redis\nCaching Works",
+      "subtitle": "Same request. Less database work.",
+      "narration": "Har request par database query? Redis caching se repeated reads ka kaam kam ho sakta hai. Aao cache aside pattern samjhein.",
+      "highlightWords": ["Redis", "hit"],
+      "hero": {
+        "title": "REDIS",
+        "subtitle": "IN-MEMORY CACHE",
+        "symbol": "stack",
+        "cards": ["GET user:42", "CACHE MISS", "STORE + TTL"]
+      }
+    },
+    {
+      "id": "miss",
+      "type": "diagram",
+      "title": "01 / Cache miss",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "APPLICATION",
+          "subtitle": "REQUEST HANDLER",
+          "icon": "{ }"
+        },
+        {
+          "id": "redis",
+          "label": "REDIS CACHE",
+          "subtitle": "FAST MEMORY",
+          "icon": "\u224b"
+        },
+        {
+          "id": "db",
+          "label": "DATABASE",
+          "subtitle": "PERSISTENT DATA",
+          "icon": "\u25a4"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. GET user:42 \u2192 MISS"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "2. Read from database"
+        },
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "3. Cache result + TTL"
+        }
+      ],
+      "narration": "Pehle application Redis mein key check karti hai. Key nahi mili? Database se data padho. Phir result ko Redis mein expiry ke saath store karo.",
+      "highlightWords": ["Redis", "hit"],
+      "packetLabel": "user:42"
+    },
+    {
+      "id": "hit",
+      "type": "diagram",
+      "title": "02 / Cache hit",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "APPLICATION",
+          "subtitle": "REQUEST HANDLER",
+          "icon": "{ }"
+        },
+        {
+          "id": "redis",
+          "label": "REDIS CACHE",
+          "subtitle": "FAST MEMORY",
+          "icon": "\u224b"
+        },
+        {
+          "id": "db",
+          "label": "DATABASE",
+          "subtitle": "PERSISTENT DATA",
+          "icon": "\u25a4"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "1. GET user:42"
+        },
+        {
+          "from": "redis",
+          "to": "app",
+          "label": "2. Return cached data"
+        }
+      ],
+      "narration": "Agli request mein key mil gayi. Redis se cached data return karo. Is read ke liye database query ki zaroorat nahi.",
+      "highlightWords": ["Redis", "hit"],
+      "packetLabel": "user:42"
+    },
+    {
+      "id": "code",
+      "type": "code",
+      "title": "The cache-aside pattern",
+      "code": "const key = 'user:42';\nconst cached = await redis.get(key);\nif (cached) return JSON.parse(cached);\n\nconst user = await db.users.find(42);\nawait redis.set(key, JSON.stringify(user),\n  { EX: 60 });\nreturn user;",
+      "note": "Illustrative APIs \u2022 TTL = 60 seconds",
+      "narration": "Code mein pehle cache lookup hai. Miss par database read, phir sixty seconds ke TTL ke saath cache set. Yeh illustrative code hai.",
+      "highlightWords": ["Redis", "hit"],
+      "filename": "cache-aside.ts"
+    },
+    {
+      "id": "quiz",
+      "type": "quiz",
+      "title": "Quick coding quiz",
+      "sectionLabel": "TEST YOUR UNDERSTANDING",
+      "narration": "Ek quick quiz. Cache miss hone par application ka next step kya hona chahiye? Options dekho aur apna answer socho.",
+      "question": "On a cache miss, what should the app do next?",
+      "options": [
+        "Return an empty response",
+        "Read from the database",
+        "Delete the database",
+        "Skip the request"
+      ],
+      "answerIndex": 1,
+      "explanation": "Read the source of truth, then populate the cache with an appropriate TTL.",
+      "countdownSeconds": 5,
+      "revealSeconds": 5
+    },
+    {
+      "id": "comparison",
+      "type": "comparison",
+      "title": "Cache vs database",
+      "sectionLabel": "DIFFERENT RESPONSIBILITIES",
+      "narration": "Cache aur database ke roles alag hain. Cache repeated reads ko serve karta hai. Database source of truth hai. Is pattern mein cache ki copy expire ho sakti hai.",
+      "columns": ["Cache", "Database"],
+      "rows": [
+        {
+          "criterion": "Role in cache-aside",
+          "left": "Copy of frequently read data",
+          "right": "Source of truth"
+        },
+        {
+          "criterion": "Read path",
+          "left": "Checked first by the app",
+          "right": "Read when cache misses"
+        },
+        {
+          "criterion": "Lifetime",
+          "left": "May expire or be evicted",
+          "right": "Managed by data retention"
+        }
+      ],
+      "note": "This describes cache-aside roles, not every capability of Redis."
+    },
+    {
+      "id": "features",
+      "type": "features",
+      "title": "Why use caching?",
+      "sectionLabel": "FEATURES \u2192 BENEFITS",
+      "narration": "Caching se repeated reads ke liye database ka kaam kam ho sakta hai. TTL cached copy ki lifetime bound karta hai. Aur invalidation se updates ke baad freshness manage kar sakte hain.",
+      "items": [
+        {
+          "icon": "\u2197",
+          "feature": "Reuse recent results",
+          "benefit": "Reduce repeated database reads when the cached value is usable."
+        },
+        {
+          "icon": "\u25f7",
+          "feature": "Set an expiry",
+          "benefit": "Bound the lifetime of a cached copy with a TTL."
+        },
+        {
+          "icon": "\u21bb",
+          "feature": "Invalidate on updates",
+          "benefit": "Refresh or remove stale copies when source data changes."
+        }
+      ]
+    },
+    {
+      "id": "ttl",
+      "type": "text",
+      "title": "Fast reads. Freshness matters.",
+      "points": [
+        "TTL limits how long a cached value lives",
+        "Update data? Invalidate or refresh cache",
+        "Cache is a copy, not the source of truth"
+      ],
+      "narration": "Dhyaan rahe, cached data stale ho sakta hai. TTL expiry set karo. Database update hone par cache invalidate ya refresh karo. Freshness ki strategy zaroori hai.",
+      "highlightWords": ["Redis", "hit"],
+      "timer": {
+        "seconds": 60,
+        "label": "Time to live",
+        "note": "Illustrative expiry countdown",
+        "unit": "s"
+      }
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "title": "Check \u2192 Fetch \u2192 Cache",
+      "subtitle": "Subscribe for practical coding lessons",
+      "narration": "Bas yaad rakho: check, fetch, cache. Aise practical coding concepts ke liye Learn Code With Durgesh ko subscribe karo.",
+      "highlightWords": ["Redis", "hit"],
+      "hero": {
+        "title": "REDIS",
+        "subtitle": "IN-MEMORY CACHE",
+        "symbol": "stack",
+        "cards": ["GET user:42", "RETURN DATA", "BUILD BETTER"]
+      }
+    }
+  ]
+}

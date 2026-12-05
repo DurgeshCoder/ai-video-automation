@@ -1,0 +1,11 @@
+$kind: http-request
+name: Private storage readiness
+order: 13000
+method: GET
+url: '{{baseUrl}}/v1/storage'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Request succeeds', () => pm.response.to.have.status(200));
+      pm.test('Private storage readiness', () => { pm.expect(pm.response.json().driver).to.eql('minio');pm.expect(pm.response.json().ready).to.eql(true); });

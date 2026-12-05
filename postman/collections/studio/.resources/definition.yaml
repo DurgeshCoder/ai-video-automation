@@ -1,0 +1,9 @@
+$kind: collection
+name: AI Video Studio local API
+variables:
+  baseUrl: http://api:3000
+  token: local-development-token-change-me
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'

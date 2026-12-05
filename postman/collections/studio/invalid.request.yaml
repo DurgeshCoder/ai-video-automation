@@ -1,0 +1,17 @@
+$kind: http-request
+name: Invalid topic rejected
+order: 3000
+method: POST
+url: '{{baseUrl}}/v1/jobs'
+headers:
+  Content-Type: application/json
+  Idempotency-Key: contract-invalid-request
+body:
+  type: json
+  content: '{"generation":{"topic":"x"}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Invalid input rejected', () => pm.response.to.have.status(400));
+      pm.test('Safe error code', () => pm.expect(pm.response.json().error).to.eql('invalid_request'));

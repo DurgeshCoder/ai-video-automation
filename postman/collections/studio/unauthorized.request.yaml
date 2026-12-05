@@ -1,0 +1,13 @@
+$kind: http-request
+name: Unauthorized status rejected
+order: 2000
+method: GET
+url: '{{baseUrl}}/v1/jobs/00000000-0000-4000-8000-000000000000'
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Authentication required', () => pm.response.to.have.status(401));
+      pm.test('Sanitized error', () => pm.expect(pm.response.json()).to.eql({error:'unauthorized'}));

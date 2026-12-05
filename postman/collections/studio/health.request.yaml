@@ -1,0 +1,11 @@
+$kind: http-request
+name: Infrastructure health
+order: 1000
+method: GET
+url: '{{baseUrl}}/health'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Database and Redis ready', () => pm.response.to.have.status(200));
+      pm.test('Health contract', () => pm.expect(pm.response.json().status).to.eql('ok'));

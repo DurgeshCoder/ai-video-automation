@@ -1,0 +1,116 @@
+name: ai-video-studio
+x-app: &app
+  build: .
+  image: ai-video-studio:local
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    DATABASE_URL: postgresql://studio:${POSTGRES_PASSWORD:-studio_local_only}@postgres:5432/studio
+    REDIS_URL: redis://redis:6379
+    API_TOKEN: ${API_TOKEN:-local-development-token-change-me}
+    ALLOW_LIVE_PROVIDERS: ${ALLOW_LIVE_PROVIDERS:-false}
+    REMOTION_BROWSER_EXECUTABLE: /usr/bin/chromium
+  volumes:
+    - ./output:/app/output
+    - ./public/audio:/app/public/audio
+    - uploads_data:/app/public/uploads
+  shm_size: 1gb
+services:
+  minio:
+    build:
+      context: .
+      dockerfile: docker/Minio.Dockerfile
+    image: ai-video-studio-minio:local
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    command: [server, /data, --console-address, ':9001']
+    ports: ['127.0.0.1:9001:9001']
+    volumes: [minio_data:/data]
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:9000/minio/health/live]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  postgres:
+    image: postgres:17.9-bookworm
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_DB: studio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studio_local_only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U studio -d studio']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7.4.8-bookworm
+    command: [redis-server, --appendonly, 'yes', --maxmemory-policy, noeviction]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: [npx, prisma, migrate, deploy]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *app
+    command: [npm, run, api]
+    ports: ['127.0.0.1:${API_PORT:-3000}:3000']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      minio: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3000/health").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: [npm, run, worker]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      minio: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    stop_grace_period: 60s
+    restart: unless-stopped
+  publisher:
+    <<: *app
+    command: [node, --import, tsx, src/server/publisher.ts]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      minio: {condition: service_healthy}
+    stop_grace_period: 180s
+    restart: unless-stopped
+  tools:
+    <<: *app
+    profiles: [tools]
+    command: [npm, test]
+  postman:
+    build:
+      context: .
+      dockerfile: docker/Postman.Dockerfile
+    image: ai-video-studio-postman:local
+    profiles: [tools]
+    volumes:
+      - ./postman:/workspace/postman
+      - ./.postman:/workspace/.postman
+    command: [collection, run, postman/collections/studio, '--report-events=false']
+volumes:
+  minio_data:
+  postgres_data:
+  redis_data:
+  uploads_data:

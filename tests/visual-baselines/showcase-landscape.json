@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "format": "landscape",
+    "width": 1920,
+    "height": 1080,
+    "propsHash": "c1fabfee432241849a8837a5d0c751ccb90109597fb5af2f45d9f5980b62cacb",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "images": {
+    "scene-1": "4326d1c589d9b0a8c520c52d81756febecee45c8a3d064e01a557a88b885bd72",
+    "scene-2": "bd605b2a061366cb647298d8b0cce2b2b2253284155c711b720b647029908f08",
+    "scene-3": "17352d6319cc2287bb80cfa4e24a7cc045a8fc63d7eef019ec869832c8155446",
+    "scene-4": "a45ab51a50fe66bfe951466249ea809b59a73b8d9074e9742204a01a97f430fa",
+    "scene-5": "c3146f04e2070276c515307c81389a10a3c8eab0fdd0851e573cec79cb3f9c6b",
+    "scene-5-countdown": "dbb0d83e80b780f360ba7a5c0e6154a723f7f31d2b85e87f7f7720751c119242",
+    "scene-5-answer": "57a34a9cdfc2a62f58d25745ee8769950714cc284f8b30d97087fe7ad262804a",
+    "scene-6": "55b5d125799396c8055f3e4e8277c9107984b4a59b9e1ae5b8e287af337fbf3c",
+    "scene-7": "e757efdc911c503b1c9bfeec011c3b823886da0e492a6b0732834f2ad4db7673",
+    "scene-8": "333c608c3a3b4419fe667c74b1044c717c212043e62a57da2908aad2ce60000e",
+    "scene-9": "7568e3f3e89efe00e130d4668203043202f192fa19abf812c35441e3fc26eb7b"
+  }
+}

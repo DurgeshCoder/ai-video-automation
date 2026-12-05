@@ -1,0 +1,11 @@
+$kind: http-request
+name: Integration capability status
+order: 6000
+method: GET
+url: '{{baseUrl}}/v1/integrations'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Integration status succeeds', () => pm.response.to.have.status(200));
+      pm.test('Capability flags are explicit', () => { const d=pm.response.json(); pm.expect(d.publishing).to.be.a('boolean'); pm.expect(d.music).to.be.a('boolean'); });

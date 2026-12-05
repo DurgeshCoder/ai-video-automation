@@ -1,0 +1,11 @@
+$kind: http-request
+name: Logo upload rejects missing image
+order: 9000
+method: POST
+url: '{{baseUrl}}/v1/assets/logo'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Empty logo rejected', () => pm.response.to.have.status(400));
+      pm.test('Safe actionable error', () => pm.expect(pm.response.json().error).to.equal('use_png_jpeg_or_webp'));

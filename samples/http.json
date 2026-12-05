@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "topic": "How HTTP Works",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "http-hook",
+      "type": "title",
+      "title": "How HTTP Works",
+      "subtitle": "One request. One response.",
+      "narration": "Browser mein website open karte ho, toh data kaise aata hai? HTTP ke request aur response se samajhte hain.",
+      "hero": {
+        "title": "HTTP",
+        "subtitle": "REQUEST / RESPONSE",
+        "symbol": "code",
+        "cards": ["CLIENT", "SERVER"]
+      }
+    },
+    {
+      "id": "http-request",
+      "type": "diagram",
+      "title": "The request-response flow",
+      "narration": "Client server ko request bhejta hai. Server request process karke status, headers aur optional body ke saath response deta hai.",
+      "nodes": [
+        {
+          "id": "client",
+          "label": "CLIENT",
+          "subtitle": "Browser or app",
+          "icon": "{ }"
+        },
+        {
+          "id": "server",
+          "label": "SERVER",
+          "subtitle": "Handles requests",
+          "icon": "▤"
+        }
+      ],
+      "edges": [
+        { "from": "client", "to": "server", "label": "Request: GET /lessons" },
+        {
+          "from": "server",
+          "to": "client",
+          "label": "Response: status + headers + body"
+        }
+      ],
+      "packetLabel": "HTTP"
+    },
+    {
+      "id": "http-parts",
+      "type": "text",
+      "title": "Read the response",
+      "narration": "Status code request ka result batata hai. Headers metadata dete hain. Body mein actual content ho sakta hai, jaise HTML ya JSON.",
+      "points": [
+        "Status: result of the request",
+        "Headers: response metadata",
+        "Body: content, when present"
+      ]
+    },
+    {
+      "id": "http-outro",
+      "type": "outro",
+      "title": "Request → Response",
+      "subtitle": "Learn the fundamentals, then build",
+      "narration": "Yeh tha HTTP ka basic flow. Aise coding concepts ke liye Learn Code With Durgesh ko subscribe karo.",
+      "hero": {
+        "title": "HTTP",
+        "subtitle": "CLIENT ↔ SERVER",
+        "symbol": "code",
+        "cards": []
+      }
+    }
+  ]
+}

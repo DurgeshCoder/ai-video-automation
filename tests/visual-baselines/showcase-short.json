@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "format": "short",
+    "width": 1080,
+    "height": 1920,
+    "propsHash": "5f09fda5721983823ba89839e3a906a2be94513237ef7bc071274463a42961d0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "images": {
+    "scene-1": "07908698563f3b00ddcddd92a4ad469f97e8984fae56bdbf4e9381e306f584eb",
+    "scene-2": "651a0afdfdd1764f8da0962c81c10f52ea0ddb679519bd4402f3bfa68e89a083",
+    "scene-3": "443985c63821679d174d4a5c19a296f4bc82c1fafc30962165ca84db24f0a619",
+    "scene-4": "0b595a6b1d7992b3847d26fa17177f58f7e057215ef67614855352da9f6ab170",
+    "scene-5": "03e1d3f83aeccb9752bed6d9890b6432af2fb6dd07330d62b665fdb23bc5a6a5",
+    "scene-5-countdown": "78cbd8627eb3368a0f3cd315dd4e62269e5971242e04e34b08716cb7884ab358",
+    "scene-5-answer": "0f916ba2a63fbfab7f08680e38011c97012fc92b9bf01eecbe715e1407754589",
+    "scene-6": "546397dea863fcf425d6e9e5334abe3d7bbca3101bdec4f95ee2e42d0e1767b3",
+    "scene-7": "0a3235c8d0309aa22248039d0b9abdff467dd723e931079f532f1041a7e40d20",
+    "scene-8": "5edb2c03d6b82f0c196ea8fa3869dd3830611ed3548a6a951b671fce6eb9947c",
+    "scene-9": "59d2510705f39c5c88f07af325ca8ec211ba53a8773d458b415121fe2b92132c"
+  }
+}
