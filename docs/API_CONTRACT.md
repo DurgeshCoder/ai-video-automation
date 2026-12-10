@@ -80,3 +80,9 @@ Presentation configs now accept optional `motion.diagramStyle: "focus" | "classi
 - `VideoConfigSchema.motion` adds optional `scenePaddingFrames` (4–30, default `12`) and `brand.fontFamily` adds `"Noto Sans"` (default) and `"DejaVu Sans"`.
 - `text` scenes accept optional `pointCues`, `code` scenes accept optional `lineCues`, and `features.items` accept optional `cue` in narration order.
 
+# Infographic selections (additive)
+
+Scene `captionWords` optionally provides one Roman Hinglish display token per whitespace-separated narration token. Native-script narration and cues remain speech-only. Invalid counts, whitespace inside display tokens, Devanagari display tokens, or mismatched prepared alignment fail validation. Old scenes without this field retain original captions. Hero symbols additionally support `document`, `network`, and `tokens`. New OpenAI drafts require populated hook/outro heroes and English display labels; one existing bounded repair attempt handles violations.
+
+Existing storyboard/settings endpoints accept `text.variant: pipeline` and `comparison.variant: spotlight`, with the same variants available in `config.templates`. Comparison scenes may include `rowCues`: one exact, ordered narration phrase per row. Missing cues retain estimated timing; invalid counts/order are rejected by storyboard validation. Existing cards/list/table inputs and defaults remain valid. Text scenes with a timer retain the cards renderer so the timer is not lost. No executable actions or external asset URLs are introduced.
+

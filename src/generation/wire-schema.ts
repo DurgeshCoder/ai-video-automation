@@ -6,6 +6,7 @@ const base = {
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: text(70),
   narration: text(600),
+  captionWords: z.array(text(40)).min(1).max(200).nullable(),
   sectionLabel: z.string().max(48),
   highlightWords: z.array(text(24)).max(10),
 };
@@ -13,7 +14,7 @@ const hero = z
   .strictObject({
     title: text(24),
     subtitle: z.string().max(40),
-    symbol: z.enum(["stack", "code"]),
+    symbol: z.enum(["stack", "code", "document", "network", "tokens"]),
     cards: z.array(text(18)).max(3),
   })
   .nullable();
@@ -33,6 +34,7 @@ const scenes = z.union([
   z.strictObject({
     ...base,
     type: z.literal("text"),
+    variant: z.enum(["cards", "list", "pipeline"]).nullable(),
     points: z.array(text(90)).min(1).max(4),
     pointCues: z.array(text(100)).min(1).max(4).nullable(),
     timer: z
@@ -101,6 +103,8 @@ const scenes = z.union([
   z.strictObject({
     ...base,
     type: z.literal("comparison"),
+    variant: z.enum(["table", "cards", "spotlight"]).nullable(),
+    rowCues: z.array(text(100)).min(1).max(3).nullable(),
     columns: z.array(text(20)).length(2),
     rows: z
       .array(

@@ -53,8 +53,50 @@ export function Quiz({
             fontSize: 32,
             fontWeight: 900,
             color: GREEN,
+            position: "relative",
           }}
         >
+          <svg
+            viewBox="0 0 80 80"
+            width="80"
+            height="80"
+            style={{
+              position: "absolute",
+              inset: -5,
+              transform: "rotate(-90deg)",
+            }}
+            aria-hidden="true"
+          >
+            <circle
+              cx="40"
+              cy="40"
+              r="37"
+              fill="none"
+              stroke="var(--border)"
+              strokeWidth="4"
+            />
+            <circle
+              cx="40"
+              cy="40"
+              r="37"
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="5"
+              pathLength={1}
+              strokeDasharray="1"
+              strokeDashoffset={
+                state.phase === "answer"
+                  ? 1
+                  : state.phase === "question"
+                    ? 0
+                    : config.motion.enabled
+                      ? (frame - state.countdownStart) /
+                        (state.revealStart - state.countdownStart)
+                      : 1 - state.remaining / scene.countdownSeconds
+              }
+              strokeLinecap="round"
+            />
+          </svg>
           {revealed ? "✓" : state.phase === "countdown" ? state.remaining : "?"}
         </div>
       </div>
@@ -246,7 +288,9 @@ export function Features({
     : null;
   const activeStep =
     cuePlan?.source === "aligned"
-      ? cuePlan.steps.findIndex((s) => time / 30 >= s.start && time / 30 < s.end)
+      ? cuePlan.steps.findIndex(
+          (s) => time / 30 >= s.start && time / 30 < s.end,
+        )
       : -1;
   return (
     <div data-template="features" style={{ display: "grid", gap: 22 }}>
@@ -271,49 +315,54 @@ export function Features({
               display: "flex",
               gap: 24,
               alignItems: "flex-start",
-              opacity: interpolate(f, [delayFrames, delayFrames + 15], [0, 1], clamp),
+              opacity: interpolate(
+                f,
+                [delayFrames, delayFrames + 15],
+                [0, 1],
+                clamp,
+              ),
               transform: `translateY(${(1 - appear(f, delayFrames)) * 45}px)`,
             }}
           >
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              flexShrink: 0,
-              borderRadius: 16,
-              background: "var(--accent)",
-              color: "var(--onAccent)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              fontWeight: 900,
-            }}
-          >
-            {item.icon}
-          </div>
-          <div>
             <div
               style={{
-                fontSize: 34,
-                fontWeight: 800,
-                marginBottom: 12,
-                overflowWrap: "anywhere",
+                width: 64,
+                height: 64,
+                flexShrink: 0,
+                borderRadius: 16,
+                background: "var(--accent)",
+                color: "var(--onAccent)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 32,
+                fontWeight: 900,
               }}
             >
-              {item.feature}
+              {item.icon}
             </div>
-            <div
-              style={{
-                fontSize: 28,
-                color: "var(--muted)",
-                lineHeight: 1.4,
-                overflowWrap: "anywhere",
-              }}
-            >
-              {item.benefit}
+            <div>
+              <div
+                style={{
+                  fontSize: 34,
+                  fontWeight: 800,
+                  marginBottom: 12,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {item.feature}
+              </div>
+              <div
+                style={{
+                  fontSize: 28,
+                  color: "var(--muted)",
+                  lineHeight: 1.4,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {item.benefit}
+              </div>
             </div>
-          </div>
           </div>
         );
       })}

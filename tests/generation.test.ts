@@ -27,15 +27,20 @@ async function fixture() {
       scenes: draft.storyboard.scenes.map((scene) => ({
         ...scene,
         sectionLabel: scene.sectionLabel ?? "",
+        captionWords: scene.captionWords ?? null,
+        ...(["text", "comparison"].includes(scene.type)
+          ? { variant: scene.variant ?? null }
+          : {}),
+        ...(scene.type === "comparison"
+          ? { rowCues: scene.rowCues ?? null }
+          : {}),
         ...(scene.type === "title" || scene.type === "outro"
           ? { hero: scene.hero ?? null }
           : {}),
         ...(scene.type === "text"
           ? { timer: scene.timer ?? null, pointCues: scene.pointCues ?? null }
           : {}),
-        ...(scene.type === "code"
-          ? { lineCues: scene.lineCues ?? null }
-          : {}),
+        ...(scene.type === "code" ? { lineCues: scene.lineCues ?? null } : {}),
         ...(scene.type === "features"
           ? {
               items: scene.items.map((item) => ({
@@ -399,6 +404,30 @@ test("request and output mismatches are rejected", async () => {
     validateDraft(f, { ...request, channel: "Different brand" }),
   );
 });
+test("service repairs display-language and missing-visual defects before accepting generated content", () =>
+  withDirectory(async (rootDir) => {
+    const valid = fromWire(await fixture());
+    const bad = structuredClone(valid);
+    bad.storyboard.scenes[0].title = "हिंदी title";
+    delete bad.storyboard.scenes[0].hero;
+    let repairs = 0;
+    const p: StoryboardProvider = {
+      name: "openai",
+      async generate() {
+        return { model: "test", draft: bad };
+      },
+      async repair(_request, _draft, error) {
+        repairs++;
+        assert.match(error, /English display text/);
+        assert.match(error, /hero/);
+        return { model: "test", draft: valid };
+      },
+    };
+    const result = await runGeneration(request, p, { rootDir });
+    assert.equal(repairs, 1);
+    assert.equal(result.reviewRequired, true);
+  }));
+
 test("service runs one bounded repair pass when semantic validation fails", () =>
   withDirectory(async (rootDir) => {
     const valid = fromWire(await fixture());

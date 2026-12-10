@@ -1,4 +1,5 @@
 import React from "react";
+import { ConceptMark } from "./ConceptMark";
 import {
   interpolate,
   spring,
@@ -111,6 +112,10 @@ export function Hero({
             src={staticFile(hero.image!)}
             style={{ width: 290, height: 290, objectFit: "contain" }}
           />
+        ) : hero.symbol === "document" ||
+          hero.symbol === "network" ||
+          hero.symbol === "tokens" ? (
+          <ConceptMark symbol={hero.symbol} />
         ) : hero.symbol === "code" ? (
           <div style={{ fontSize: 180, color: GREEN }}>{"</>"}</div>
         ) : (
@@ -485,7 +490,9 @@ export function Points({
       : null;
   const activeStep =
     cuePlan?.source === "aligned"
-      ? cuePlan.steps.findIndex((s) => time / 30 >= s.start && time / 30 < s.end)
+      ? cuePlan.steps.findIndex(
+          (s) => time / 30 >= s.start && time / 30 < s.end,
+        )
       : -1;
   return (
     <div>
@@ -554,12 +561,11 @@ export function Points({
               padding: 26,
               marginBottom: 18,
               borderRadius: 22,
-              background:
-                highlighted
-                  ? "var(--surfaceRaised)"
-                  : variant === "cards"
-                    ? "var(--surface)"
-                    : "transparent",
+              background: highlighted
+                ? "var(--surfaceRaised)"
+                : variant === "cards"
+                  ? "var(--surface)"
+                  : "transparent",
               border:
                 variant === "cards" || highlighted
                   ? `1px solid ${highlighted ? "var(--accent)" : "var(--border)"}`

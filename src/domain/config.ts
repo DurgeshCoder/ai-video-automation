@@ -82,9 +82,9 @@ export const VideoConfigSchema = z
         hero: z.enum(["orbit", "minimal"]).default("orbit"),
         diagram: z.enum(["triangle", "row"]).default("triangle"),
         code: z.enum(["editor", "minimal"]).default("editor"),
-        text: z.enum(["cards", "list"]).default("cards"),
+        text: z.enum(["cards", "list", "pipeline"]).default("cards"),
         quiz: z.enum(["cards", "compact"]).default("cards"),
-        comparison: z.enum(["table", "cards"]).default("table"),
+        comparison: z.enum(["table", "cards", "spotlight"]).default("table"),
         features: z.enum(["cards", "list"]).default("cards"),
       })
       .prefault({}),

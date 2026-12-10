@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "topic": "Why does AI hallucinate?",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "confident-but-wrong",
+      "title": "Confident. Still wrong.",
+      "narration": "किताब दिए बिना ChatGPT से page 42 का quote माँगो। वह कभी-कभी पूरे confidence से एक नकली quote बना सकता है। क्यों?",
+      "sectionLabel": "Problem",
+      "highlightWords": [],
+      "type": "title",
+      "subtitle": "A convincing answer is not evidence.",
+      "captionWords": [
+        "kitaab",
+        "diye",
+        "bina",
+        "ChatGPT",
+        "se",
+        "page",
+        "42",
+        "ka",
+        "quote",
+        "maango.",
+        "woh",
+        "kabhi-kabhi",
+        "poore",
+        "confidence",
+        "se",
+        "ek",
+        "nakli",
+        "quote",
+        "bana",
+        "sakta",
+        "hai.",
+        "kyun?"
+      ],
+      "hero": {
+        "title": "CHECK THE SOURCE",
+        "subtitle": "Plausible is not proof",
+        "symbol": "document",
+        "cards": [
+          "Original text?",
+          "Verify the claim"
+        ]
+      }
+    },
+    {
+      "id": "how-generation-works",
+      "title": "Prediction, not proof",
+      "narration": "तुम्हारा सवाल model तक जाता है। सीखे हुए patterns से वह अगला token, यानी text का छोटा टुकड़ा, predict करता है। ऐसे जवाब बनता है; हर बात अपने-आप fact-check नहीं होती।",
+      "sectionLabel": "Mechanism",
+      "highlightWords": [],
+      "type": "diagram",
+      "packetLabel": "Text",
+      "nodes": [
+        {
+          "id": "generation-question",
+          "label": "Your question",
+          "subtitle": "Prompt + context",
+          "icon": "?"
+        },
+        {
+          "id": "generation-model",
+          "label": "Language model",
+          "subtitle": "Predict next token",
+          "icon": "⚙"
+        },
+        {
+          "id": "generation-answer",
+          "label": "Generated answer",
+          "subtitle": "Not a truth guarantee",
+          "icon": "!"
+        }
+      ],
+      "edges": [
+        {
+          "from": "generation-question",
+          "to": "generation-model",
+          "label": "Question and context",
+          "cue": "तुम्हारा सवाल model तक जाता है"
+        },
+        {
+          "from": "generation-model",
+          "to": "generation-answer",
+          "label": "Tokens form an answer",
+          "cue": "ऐसे जवाब बनता है"
+        }
+      ],
+      "captionWords": [
+        "tumhara",
+        "sawaal",
+        "model",
+        "tak",
+        "jaata",
+        "hai.",
+        "seekhe",
+        "hue",
+        "patterns",
+        "se",
+        "woh",
+        "agla",
+        "token,",
+        "yaani",
+        "text",
+        "ka",
+        "chhota",
+        "tukda,",
+        "predict",
+        "karta",
+        "hai.",
+        "aise",
+        "jawab",
+        "banta",
+        "hai;",
+        "har",
+        "baat",
+        "apne-aap",
+        "fact-check",
+        "nahi",
+        "hoti."
+      ]
+    },
+    {
+      "id": "missing-book-example",
+      "title": "A quote without a source",
+      "narration": "मान लो जवाब आया: सीखना ही सफलता है। सुनने में अच्छा है, लेकिन किताब का text मिला ही नहीं। उसे असली quote बताना hallucination है: बिना आधार की बात को तथ्य जैसा पेश करना।",
+      "sectionLabel": "Example",
+      "highlightWords": [],
+      "type": "text",
+      "points": [
+        "Fictional quote: sounds plausible",
+        "The book text was never provided",
+        "There is no evidence it is a real quote"
+      ],
+      "pointCues": [
+        "मान लो जवाब आया",
+        "किताब का text मिला ही नहीं",
+        "उसे असली quote बताना hallucination है"
+      ],
+      "variant": "cards",
+      "captionWords": [
+        "maan",
+        "lo",
+        "jawab",
+        "aaya:",
+        "seekhna",
+        "hi",
+        "safalta",
+        "hai.",
+        "sunne",
+        "mein",
+        "achha",
+        "hai,",
+        "lekin",
+        "kitaab",
+        "ka",
+        "text",
+        "mila",
+        "hi",
+        "nahi.",
+        "use",
+        "asli",
+        "quote",
+        "batana",
+        "hallucination",
+        "hai:",
+        "bina",
+        "aadhaar",
+        "ki",
+        "baat",
+        "ko",
+        "tathya",
+        "jaisa",
+        "pesh",
+        "karna."
+      ]
+    },
+    {
+      "id": "confidence-is-not-evidence",
+      "title": "Confidence ≠ evidence",
+      "narration": "Confident भाषा, accuracy का भरोसेमंद माप नहीं है। Source मिलने पर भी model उसे गलत समझ सकता है। इसलिए source होना मदद है, guarantee नहीं।",
+      "sectionLabel": "Limitation",
+      "highlightWords": [],
+      "type": "comparison",
+      "columns": [
+        "What you see",
+        "What it cannot prove"
+      ],
+      "rows": [
+        {
+          "criterion": "Wording",
+          "left": "Confident language",
+          "right": "A correct answer"
+        },
+        {
+          "criterion": "Source",
+          "left": "Source is available",
+          "right": "Correct interpretation"
+        }
+      ],
+      "note": "Check the evidence, even when the answer sounds certain.",
+      "rowCues": [
+        "Confident भाषा",
+        "Source मिलने पर भी"
+      ],
+      "variant": "spotlight",
+      "captionWords": [
+        "Confident",
+        "bhaasha,",
+        "accuracy",
+        "ka",
+        "bharosemand",
+        "maap",
+        "nahi",
+        "hai.",
+        "Source",
+        "milne",
+        "par",
+        "bhi",
+        "model",
+        "use",
+        "galat",
+        "samajh",
+        "sakta",
+        "hai.",
+        "isliye",
+        "source",
+        "hona",
+        "madad",
+        "hai,",
+        "guarantee",
+        "nahi."
+      ]
+    },
+    {
+      "id": "check-the-quote",
+      "title": "What would you check?",
+      "narration": "Quote के साथ page number भी मिला। सबसे अच्छा अगला कदम क्या है?",
+      "sectionLabel": "Quick check",
+      "highlightWords": [],
+      "type": "quiz",
+      "question": "The quote includes a page number. Next?",
+      "options": [
+        "Trust its confident tone",
+        "Check the original book",
+        "Ask the same question again"
+      ],
+      "answerIndex": 1,
+      "explanation": "Check the original. A page number can be invented too.",
+      "countdownSeconds": 3,
+      "revealSeconds": 4,
+      "captionWords": [
+        "Quote",
+        "ke",
+        "saath",
+        "page",
+        "number",
+        "bhi",
+        "mila.",
+        "sabse",
+        "achha",
+        "agla",
+        "kadam",
+        "kya",
+        "hai?"
+      ]
+    },
+    {
+      "id": "verify-the-claim",
+      "title": "Verify before you trust",
+      "narration": "पहले असली page खोलो। फिर quote को text से मिलाओ। मेल नहीं मिला? उसे verified quote की तरह इस्तेमाल मत करो।",
+      "sectionLabel": "Action",
+      "highlightWords": [],
+      "type": "text",
+      "points": [
+        "Open the original page",
+        "Match the quote to the text",
+        "No match? Do not call it verified"
+      ],
+      "pointCues": [
+        "पहले असली page खोलो",
+        "फिर quote को text से मिलाओ",
+        "मेल नहीं मिला"
+      ],
+      "variant": "pipeline",
+      "captionWords": [
+        "pehle",
+        "asli",
+        "page",
+        "kholo.",
+        "phir",
+        "quote",
+        "ko",
+        "text",
+        "se",
+        "milao.",
+        "mel",
+        "nahi",
+        "mila?",
+        "use",
+        "verified",
+        "quote",
+        "ki",
+        "tarah",
+        "istemaal",
+        "mat",
+        "karo."
+      ]
+    },
+    {
+      "id": "useful-takeaway",
+      "title": "Fluency is not verification",
+      "narration": "याद रखो: fluent जवाब, verified तथ्य नहीं। अपने अगले जवाब में तुम कौन-सा claim सबसे पहले जाँचोगे?",
+      "sectionLabel": "Takeaway",
+      "highlightWords": [],
+      "type": "outro",
+      "subtitle": "Which claim will you check first?",
+      "captionWords": [
+        "yaad",
+        "rakho:",
+        "fluent",
+        "jawab,",
+        "verified",
+        "tathya",
+        "nahi.",
+        "apne",
+        "agle",
+        "jawab",
+        "mein",
+        "tum",
+        "kaun-sa",
+        "claim",
+        "sabse",
+        "pehle",
+        "jaanchoge?"
+      ],
+      "hero": {
+        "title": "VERIFY THE CLAIM",
+        "subtitle": "Start with the original source",
+        "symbol": "network",
+        "cards": [
+          "Read the source",
+          "Check the quote"
+        ]
+      }
+    }
+  ]
+}

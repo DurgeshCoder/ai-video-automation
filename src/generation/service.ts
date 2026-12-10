@@ -9,6 +9,7 @@ import {
   type StoryboardProvider,
 } from "./contracts";
 import { VideoConfigSchema } from "../domain/config";
+import { validatePresentation } from "./presentation";
 import { PROMPT_VERSION } from "./prompt";
 export async function runGeneration(
   raw: unknown,
@@ -75,6 +76,7 @@ export async function runGeneration(
         let draft;
         try {
           draft = validateDraft(result.draft, request);
+          if (provider.name === "openai") validatePresentation(draft);
         } catch (validationError) {
           if (
             provider.repair &&
@@ -92,6 +94,7 @@ export async function runGeneration(
             );
             await save("validating");
             draft = validateDraft(result.draft, request);
+            if (provider.name === "openai") validatePresentation(draft);
             (attempts.at(-1) as { repaired?: boolean }).repaired = true;
           } else {
             throw validationError;

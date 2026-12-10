@@ -9,6 +9,7 @@ import {
 } from "@remotion/renderer";
 import { reviewFrames } from "../src/domain/review";
 import { diagramTiming } from "../src/domain/motion-timing";
+import { infographicTiming } from "../src/domain/infographics";
 import { validateLayoutBounds } from "../src/domain/layout";
 import { sceneDuration } from "../src/domain/storyboard";
 import { options, loadRenderData, localAsset } from "./options";
@@ -90,6 +91,57 @@ try {
   await mkdir(path.dirname(outputLocation), { recursive: true });
   const prefix = outputLocation.slice(0, -4);
   await writeFile(`${prefix}.props.json`, JSON.stringify(inputProps, null, 2));
+  await writeFile(
+    `${prefix}.infographics.json`,
+    JSON.stringify(
+      inputProps.storyboard.scenes.flatMap<
+        ReturnType<typeof infographicTiming> & {
+          sceneId: string;
+          variant: string;
+        }
+      >((scene, i) => {
+        const variant =
+          scene.variant ??
+          (scene.type === "text"
+            ? inputProps.config.templates.text
+            : scene.type === "comparison"
+              ? inputProps.config.templates.comparison
+              : undefined);
+        const track = inputProps.tracks[i];
+        if (scene.type === "text" && variant === "pipeline" && !scene.timer)
+          return [
+            {
+              sceneId: scene.id,
+              variant,
+              ...infographicTiming(
+                scene.points.length,
+                scene.pointCues,
+                track.durationSeconds,
+                track.words,
+                track.timing,
+              ),
+            },
+          ];
+        if (scene.type === "comparison" && variant === "spotlight")
+          return [
+            {
+              sceneId: scene.id,
+              variant,
+              ...infographicTiming(
+                scene.rows.length,
+                scene.rowCues,
+                track.durationSeconds,
+                track.words,
+                track.timing,
+              ),
+            },
+          ];
+        return [];
+      }),
+      null,
+      2,
+    ),
+  );
   await writeFile(
     `${prefix}.motion.json`,
     JSON.stringify(

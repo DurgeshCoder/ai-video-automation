@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "topic": "How Redis Caching Works",
+  "channel": "Learn Code With Durgesh",
+  "scenes": [
+    {
+      "id": "redis-hook",
+      "type": "title",
+      "title": "100 requests. Same product.",
+      "narration": "एक ही product, सौ requests। क्या हर बार database पढ़ना चाहिए? Redis से ये repeat काम बच सकता है।",
+      "subtitle": "Har read ko database tak kyun bhejein?",
+      "sectionLabel": "THE CHALLENGE",
+      "highlightWords": ["100"],
+      "hero": {
+        "title": "CACHE FIRST",
+        "subtitle": "Repeated reads ka better route",
+        "symbol": "stack",
+        "cards": ["One product", "Many requests"]
+      }
+    },
+    {
+      "id": "redis-miss",
+      "type": "diagram",
+      "title": "MISS: database ki baari.",
+      "narration": "पहली request पर app Redis में product की key ढूँढती है। Key नहीं मिली: cache miss। अब database से डेटा लो।",
+      "sectionLabel": "01 / CHECK",
+      "highlightWords": ["MISS:"],
+      "packetLabel": "product:42",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Your app",
+          "icon": "</>",
+          "subtitle": "GET product:42"
+        },
+        {
+          "id": "redis",
+          "label": "Redis cache",
+          "icon": "R",
+          "subtitle": "Key not found"
+        },
+        {
+          "id": "db",
+          "label": "Database",
+          "icon": "DB",
+          "subtitle": "Read product"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "GET key → MISS",
+          "cue": "पहली request"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "Read from database",
+          "cue": "अब database"
+        }
+      ]
+    },
+    {
+      "id": "redis-fill",
+      "type": "text",
+      "title": "Ek copy. Agli request ke liye.",
+      "narration": "App इस डेटा की copy Redis में रखती है, expiry के साथ। फिर user को response देती है।",
+      "sectionLabel": "02 / FILL",
+      "variant": "pipeline",
+      "points": [
+        "Product data → app",
+        "Copy → Redis + expiry",
+        "Response → user"
+      ],
+      "pointCues": ["App इस डेटा", "copy Redis", "फिर user"]
+    },
+    {
+      "id": "redis-hit",
+      "type": "diagram",
+      "title": "HIT: database call bach gayi.",
+      "narration": "अगली request में key मिल गई: cache hit! App cached copy लौटाती है। इस read में database call बच गई।",
+      "sectionLabel": "03 / REUSE",
+      "highlightWords": ["HIT:"],
+      "packetLabel": "Cached product",
+      "nodes": [
+        {
+          "id": "app",
+          "label": "Your app",
+          "icon": "</>",
+          "subtitle": "Same key requested"
+        },
+        {
+          "id": "redis",
+          "label": "Redis cache",
+          "icon": "R",
+          "subtitle": "Key found → HIT"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app",
+          "to": "redis",
+          "label": "GET key → HIT",
+          "cue": "अगली request"
+        },
+        {
+          "from": "redis",
+          "to": "app",
+          "label": "Return cached data",
+          "cue": "App cached"
+        }
+      ],
+      "variant": "row"
+    },
+    {
+      "id": "redis-quiz",
+      "type": "quiz",
+      "title": "Tumhari baari!",
+      "narration": "अब तुम्हारी बारी। Cache hit पर डेटा कहाँ से आएगा? Redis, या database? तीन सेकंड में सोचो।",
+      "sectionLabel": "QUICK CHECK",
+      "question": "Cache HIT par data kahan se aata hai?",
+      "options": ["Redis ki cached copy", "Database ki nayi query"],
+      "answerIndex": 0,
+      "explanation": "HIT → cached copy. Is read mein database query nahi.",
+      "countdownSeconds": 3,
+      "revealSeconds": 3,
+      "variant": "cards"
+    },
+    {
+      "id": "redis-code",
+      "type": "code",
+      "title": "GET → miss? Fetch + SET.",
+      "narration": "Code में पहले get। Cached value मिले तो return। वरना database पढ़ो, और साठ सेकंड की expiry से cache भरो।",
+      "sectionLabel": "THE CODE",
+      "filename": "cache-aside.ts",
+      "code": "const cached = await redis.get(key);\nif (cached !== null) {\n  return JSON.parse(cached);\n}\nconst data = await database.read(id);\nawait redis.set(key, JSON.stringify(data),\n  { EX: 60 });\nreturn data;",
+      "note": "Illustrative async code; connected clients required."
+    },
+    {
+      "id": "redis-catch",
+      "type": "comparison",
+      "title": "Price badla. Cache bhi badlo.",
+      "narration": "लेकिन price बदल गया तो? पुरानी copy गलत जवाब दे सकती है। Update पर key invalidate करो; सिर्फ expiry पर भरोसा मत करो।",
+      "sectionLabel": "THE CATCH",
+      "highlightWords": ["Cache"],
+      "variant": "spotlight",
+      "columns": ["Risk", "Action"],
+      "rows": [
+        {
+          "criterion": "Changed data",
+          "left": "Old copy can be wrong",
+          "right": "Invalidate changed key"
+        },
+        {
+          "criterion": "Freshness",
+          "left": "Expiry alone",
+          "right": "Handle updates explicitly"
+        }
+      ],
+      "rowCues": ["पुरानी copy", "Update पर"],
+      "note": "Expiry is not a substitute for handling updates."
+    },
+    {
+      "id": "redis-recap",
+      "type": "outro",
+      "title": "Check. Fetch. Cache.",
+      "narration": "याद रखो: check, miss पर fetch, फिर cache। Next: Redis कब avoid करना चाहिए? अपना use case comments में बताओ।",
+      "sectionLabel": "TAKEAWAY",
+      "subtitle": "Tum apne app mein kya cache karoge?",
+      "hero": {
+        "title": "YOUR APP?",
+        "subtitle": "Share one real caching use case",
+        "symbol": "code",
+        "cards": ["Check Redis", "Fetch on miss"]
+      }
+    }
+  ]
+}

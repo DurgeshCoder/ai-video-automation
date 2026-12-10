@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { VideoConfigSchema, AssetPath } from "./config";
+import { captionDisplayWords, spokenTokens } from "./captions";
 import { cueTokens, cueIndex } from "./motion-timing";
 
 const text = z.string().trim().min(1).max(90);
@@ -8,6 +9,17 @@ const base = {
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: text,
   narration: z.string().min(1).max(600),
+  captionWords: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(40)
+        .regex(/^[^\s\p{Script=Devanagari}]+$/u),
+    )
+    .min(1)
+    .max(200)
+    .optional(),
   sectionLabel: z.string().max(48).optional(),
   highlightWords: z.array(z.string().max(24)).max(10).default([]),
 };
@@ -21,7 +33,9 @@ const hero = z
   .object({
     title: z.string().min(1).max(24),
     subtitle: z.string().max(40).default(""),
-    symbol: z.enum(["stack", "code", "image"]).default("stack"),
+    symbol: z
+      .enum(["stack", "code", "image", "document", "network", "tokens"])
+      .default("stack"),
     image: AssetPath.optional(),
     cards: z.array(z.string().max(18)).max(3).default([]),
   })
@@ -75,7 +89,7 @@ export const SceneSchema = z.discriminatedUnion("type", [
     type: z.literal("text"),
     points: z.array(text).min(1).max(4),
     pointCues: z.array(cueField).min(1).max(4).optional(),
-    variant: z.enum(["cards", "list"]).optional(),
+    variant: z.enum(["cards", "list", "pipeline"]).optional(),
     timer: z
       .object({
         seconds: z.number().int().min(1).max(3600),
@@ -155,7 +169,8 @@ export const SceneSchema = z.discriminatedUnion("type", [
         .min(1)
         .max(3),
       note: z.string().max(96).default(""),
-      variant: z.enum(["table", "cards"]).optional(),
+      rowCues: z.array(cueField).min(1).max(3).optional(),
+      variant: z.enum(["table", "cards", "spotlight"]).optional(),
     })
     .refine(
       (s) => s.columns[0].toLowerCase() !== s.columns[1].toLowerCase(),
@@ -197,6 +212,15 @@ export const StoryboardSchema = z
     if (new Set(s.scenes.map((x) => x.id)).size !== s.scenes.length)
       ctx.addIssue({ code: "custom", message: "Scene IDs must be unique" });
     s.scenes.forEach((scene, i) => {
+      if (
+        scene.captionWords &&
+        scene.captionWords.length !== spokenTokens(scene.narration).length
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i, "captionWords"],
+          message: "Caption tokens must match narration word count",
+        });
       if (scene.type === "diagram") {
         validateOrderedCues(
           scene.narration,
@@ -233,6 +257,21 @@ export const StoryboardSchema = z
             "All text point cues must occur in narration order",
             ctx,
           );
+      }
+      if (scene.type === "comparison" && scene.rowCues) {
+        if (scene.rowCues.length !== scene.rows.length)
+          ctx.addIssue({
+            code: "custom",
+            path: ["scenes", i, "rowCues"],
+            message: "rowCues must match rows",
+          });
+        validateOrderedCues(
+          scene.narration,
+          scene.rowCues,
+          (j) => ["scenes", i, "rowCues", j],
+          "Comparison cues must occur in narration order",
+          ctx,
+        );
       }
       if (scene.type === "code" && scene.lineCues) {
         const lineCount = scene.code.split("\n").length;
@@ -312,6 +351,22 @@ export const RenderDataSchema = z
     config: VideoConfigSchema,
   })
   .superRefine((d, c) => {
+    d.storyboard.scenes.forEach((scene, i) => {
+      if (!scene.captionWords || !d.tracks[i]) return;
+      try {
+        captionDisplayWords(
+          scene.narration,
+          scene.captionWords,
+          d.tracks[i].words,
+        );
+      } catch {
+        c.addIssue({
+          code: "custom",
+          path: ["tracks", i, "words"],
+          message: "Display captions do not match narration/alignment",
+        });
+      }
+    });
     if (
       d.tracks.length !== d.storyboard.scenes.length ||
       d.tracks.some((t, i) => t.sceneId !== d.storyboard.scenes[i]?.id)

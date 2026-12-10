@@ -167,6 +167,8 @@ Production diagram templates now support the focus style and narration-word cues
 
 # Cached render assets
 
+Narration-synced infographics are available: **Pipeline** for ordered text steps, **Spotlight** for comparisons, and animated quiz countdown rings. Select layouts in Templates or the storyboard editor; generation prompt v6 can select them automatically. See [INFOGRAPHICS.md](docs/INFOGRAPHICS.md) for schemas, timing audits, mock checks and sample rendering.
+
 The prebuilt Remotion bundle refreshes its `public/` assets before each cached render so newly uploaded logos and generated speech are available without rebuilding the image. Render retries reuse matching prepared audio; narration, voice identity and context cache keys still have to match.
 
 For a failed ElevenLabs render, an operator can validate cached tracks without provider calls using `docker compose run --rm tools node --import tsx scripts/retry-cached-render.ts JOB_UUID`. Add `--retry` to submit the existing authenticated retry endpoint after validation; normal attempt limits and approval checks remain enforced. Rebuild the tools image after changing scripts.

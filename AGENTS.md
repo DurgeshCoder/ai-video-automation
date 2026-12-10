@@ -264,6 +264,15 @@ User rejected the green dashboard theme. Use neutral white/slate surfaces, graph
 - Validation: 83 tests/typecheck; cached accepted Redis ElevenLabs audio used for separate 515-frame portrait/alternate-brand landscape renders, 17.173s container, full decode passed. `scripts/prepare-motion-review.ts`, `docs/PRODUCTION_MOTION.md`, `output/production-motion/` hold reproduction/evidence. No original MP4 overwritten.
 - Deployed API/worker after checking no active jobs. Docker build/format and 31 Postman assertions passed. Browser verified Focus/Classic in brand editor without saving changes. Future OpenAI prompt compliance remains a live verification gate.
 
+## Infographic milestone — 2026-12-05
+
+- Added text `pipeline` and comparison `spotlight` variants to domain/config, wire generation, registry and dashboard. Comparison `rowCues` must match rows and narration order. Existing defaults unchanged; timer text falls back to cards. No new dependencies or executable AI actions.
+- `src/domain/infographics.ts` resolves ordered timestamps with explicit estimated fallback. `src/video/Infographics.tsx` renders brand-aware stages/packets and balanced row emphasis. Existing quiz has a frame-driven draining countdown ring. These are linear MP4 participation prompts, not clickable interactions.
+- Prompt v6 supports visual selection and cues; strict wire fields are required/nullable. Live OpenAI compliance is NOT verified. `scripts/render.ts` saves `.infographics.json`; review frames include cue states. Preserve original completed jobs and approval hashes.
+- Docker typecheck/94 tests, 5 mock API checks and 33 saved Postman assertions passed. API/worker recreated only after checking no queued/running jobs. Browser confirmed Pipeline/Spotlight options without changing saved defaults; no console errors captured. See docs/INFOGRAPHICS.md and docs/VERIFICATION.md for artifacts and evidence.
+- `scripts/test-infographics.ts` creates a disposable mock job, validates both scene variants and invalid cues, stops at audio approval, then deletes only that fixture. No paid provider work or publishing in this milestone.
+- Final artifacts under `output/infographics`: `redis-final.mp4` (72.853s Short), `landscape-final.mp4` (15.936s alternate-brand demo), `chatgpt-final.mp4` (8.981s branded excerpt). All full-decode verified. Original job artifacts unchanged; these standalone CLI previews are not added to the dashboard library. Pass explicit `--config` when reproducing; CLI otherwise uses default demo config.
+
 # Render asset recovery — 2026-12-05
 
 - Cached Remotion bundles must refresh mounted `public/` media before rendering. Docker image-time public snapshots omit later uploaded logos and narration; this caused logo HTTP 404 and `render_failed` for job ee6c05aa-f81d-4cb0-ad34-a948d958aa09.

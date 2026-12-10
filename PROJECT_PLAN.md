@@ -196,6 +196,15 @@ User explicitly expanded scope on 2026-12-05.
 - [ ] Verify newly generated live OpenAI drafts comply with cue/visual guidance; no new paid request made.
 - This milestone upgrades diagram scenes. The other seven template types retain existing rendering; automatic factual verification is not implemented.
 
+## Reusable infographic layouts — 2026-12-05
+
+- [x] Pipeline stages/packets, Spotlight comparison emphasis and quiz countdown ring; deterministic animation using existing narration cues.
+- [x] Additive schemas, generation prompt v6, template defaults and storyboard editor selectors; old inputs retain defaults.
+- [x] Timing audit files and cue-frame review; 94 tests/typecheck, mock API round-trip/invalid-cue/approval checks, 33 Postman assertions.
+- [x] Deploy API/worker and verify template options in browser.
+- [x] Full enhanced Redis Short (72.853s), alternate-brand landscape demo (15.936s) and branded ChatGPT excerpt (8.981s), cached narration only; all H.264/AAC at 30 FPS, full decode and representative frame review passed.
+- [ ] Live OpenAI visual-choice quality on arbitrary topics remains unverified; current demos are editorial layouts with reused aligned narration.
+
 ## Render failure recovery — 2026-12-05
 
 - [x] Diagnose stale prebuilt public assets (uploaded brand logo exists in mounted public directory but returns 404 from cached bundle).

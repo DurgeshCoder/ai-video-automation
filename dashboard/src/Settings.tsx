@@ -449,9 +449,9 @@ export function Settings({
                 hero: ["orbit", "minimal"],
                 diagram: ["triangle", "row"],
                 code: ["editor", "minimal"],
-                text: ["cards", "list"],
+                text: ["cards", "list", "pipeline"],
                 quiz: ["cards", "compact"],
-                comparison: ["table", "cards"],
+                comparison: ["table", "cards", "spotlight"],
                 features: ["cards", "list"],
               };
               const descriptions: Record<string, string> = {

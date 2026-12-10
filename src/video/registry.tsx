@@ -1,4 +1,5 @@
 import React from "react";
+import { Pipeline, Spotlight } from "./Infographics";
 import type { Scene, RenderData } from "../domain/storyboard";
 import { FocusFlow } from "./FocusFlow";
 import type { VideoConfig } from "../domain/config";
@@ -79,6 +80,17 @@ export function SceneVisual({
     }
     case "comparison": {
       const variant = scene.variant ?? config.templates.comparison;
+      if (variant === "spotlight")
+        return (
+          <FittedContent>
+            <Spotlight
+              scene={scene}
+              audioSeconds={audioSeconds}
+              words={words}
+              timing={timing}
+            />
+          </FittedContent>
+        );
       const Component = comparisonRegistry[variant];
       return (
         <FittedContent>
@@ -103,6 +115,24 @@ export function SceneVisual({
     }
     case "text": {
       const variant = scene.variant ?? config.templates.text;
+      if (variant === "pipeline")
+        return scene.timer ? (
+          <Points
+            scene={scene}
+            duration={duration}
+            variant="cards"
+            audioSeconds={audioSeconds}
+            words={words}
+            timing={timing}
+          />
+        ) : (
+          <Pipeline
+            scene={scene}
+            audioSeconds={audioSeconds}
+            words={words}
+            timing={timing}
+          />
+        );
       const Component = textRegistry[variant];
       return (
         <Component

@@ -22,6 +22,7 @@ import {
   useMotionFrame,
   themeVariables,
 } from "./DesignContext";
+import { captionDisplayWords } from "../domain/captions";
 import { SceneVisual } from "./registry";
 function SceneView({
   scene,
@@ -51,8 +52,11 @@ function SceneView({
     transition === "none"
       ? 0
       : interpolate(time, [duration - 10, duration], [0, 1], clamp);
-  const words =
-    alignedWords?.map((w) => w.text) ?? scene.narration.split(/\s+/);
+  const words = captionDisplayWords(
+    scene.narration,
+    scene.captionWords,
+    alignedWords,
+  );
   const wordIndex = alignedWords
     ? alignedWords.findIndex((w) => time / 30 >= w.start && time / 30 < w.end)
     : Math.min(

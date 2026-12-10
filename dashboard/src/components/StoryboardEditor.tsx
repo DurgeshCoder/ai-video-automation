@@ -24,9 +24,7 @@ export default function StoryboardEditor({
 }) {
   const [data, setData] = useState<StoryboardPayload | null>(null);
   const [draft, setDraft] = useState<Storyboard | null>(null);
-  const [open, setOpen] = useState(
-    job.status === "awaiting_script_approval",
-  );
+  const [open, setOpen] = useState(job.status === "awaiting_script_approval");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -62,7 +60,9 @@ export default function StoryboardEditor({
         ? {
             ...prev,
             scenes: prev.scenes.map((s, i) =>
-              i === index ? ({ ...s, ...patch } as Storyboard["scenes"][number]) : s,
+              i === index
+                ? ({ ...s, ...patch } as Storyboard["scenes"][number])
+                : s,
             ),
           }
         : prev,
@@ -82,7 +82,11 @@ export default function StoryboardEditor({
       setDirty(false);
       setDraft(saved.storyboard);
       if (andApprove && saved.job.status === "awaiting_script_approval") {
-        const next = await api<Job>(`/jobs/${job.id}/approve-script`, "POST", {});
+        const next = await api<Job>(
+          `/jobs/${job.id}/approve-script`,
+          "POST",
+          {},
+        );
         await onUpdated(next);
         notify("Script approved. Generating Scene 1 voice preview.");
       } else {
@@ -127,9 +131,18 @@ export default function StoryboardEditor({
               : " · Read-only while processing/completed"}
           </p>
         </div>
-        <Button secondary size="sm" type="button" onClick={() => setOpen((v) => !v)}>
+        <Button
+          secondary
+          size="sm"
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+        >
           <FileEdit size={14} />
-          {open ? "Hide script" : data.editable ? "Review / edit script" : "View script"}
+          {open
+            ? "Hide script"
+            : data.editable
+              ? "Review / edit script"
+              : "View script"}
         </Button>
       </div>
 
@@ -150,11 +163,12 @@ export default function StoryboardEditor({
             >
               <div className="flex items-center justify-between text-xs font-medium text-zinc-600">
                 <span>
-                  Scene {idx + 1} · <strong className="uppercase">{scene.type}</strong>
+                  Scene {idx + 1} ·{" "}
+                  <strong className="uppercase">{scene.type}</strong>
                 </span>
                 <span className="font-mono text-zinc-400">{scene.id}</span>
               </div>
-              <Field label="Title">
+              <Field label="Title (English)">
                 <Input
                   className="bg-white"
                   disabled={!data.editable}
@@ -173,7 +187,27 @@ export default function StoryboardEditor({
                   disabled={!data.editable}
                   value={scene.narration}
                   maxLength={600}
-                  onChange={(e) => updateScene(idx, { narration: e.target.value })}
+                  onChange={(e) =>
+                    updateScene(idx, { narration: e.target.value })
+                  }
+                />
+              </Field>
+              <Field
+                label="Subtitles (Roman Hinglish)"
+                hint="One display word per narration word, in the same order. Editing narration may require updating these words."
+              >
+                <Textarea
+                  disabled={!data.editable}
+                  rows={2}
+                  value={scene.captionWords?.join(" ") ?? ""}
+                  placeholder="Optional for older videos; otherwise original speech text is displayed"
+                  onChange={(e) =>
+                    updateScene(idx, {
+                      captionWords: e.target.value.trim()
+                        ? e.target.value.trim().split(/\s+/)
+                        : undefined,
+                    })
+                  }
                 />
               </Field>
               {(scene.type === "title" || scene.type === "outro") && (
@@ -183,7 +217,9 @@ export default function StoryboardEditor({
                     disabled={!data.editable}
                     value={scene.subtitle}
                     maxLength={90}
-                    onChange={(e) => updateScene(idx, { subtitle: e.target.value })}
+                    onChange={(e) =>
+                      updateScene(idx, { subtitle: e.target.value })
+                    }
                   />
                 </Field>
               )}
@@ -195,7 +231,9 @@ export default function StoryboardEditor({
                       className="bg-white font-mono text-xs"
                       disabled={!data.editable}
                       value={scene.code}
-                      onChange={(e) => updateScene(idx, { code: e.target.value })}
+                      onChange={(e) =>
+                        updateScene(idx, { code: e.target.value })
+                      }
                     />
                   </Field>
                   <Field label="Code note">
@@ -204,10 +242,34 @@ export default function StoryboardEditor({
                       disabled={!data.editable}
                       value={scene.note}
                       maxLength={90}
-                      onChange={(e) => updateScene(idx, { note: e.target.value })}
+                      onChange={(e) =>
+                        updateScene(idx, { note: e.target.value })
+                      }
                     />
                   </Field>
                 </>
+              )}
+              {(scene.type === "text" || scene.type === "comparison") && (
+                <Field label="Visual layout">
+                  <select
+                    className="studio-select"
+                    disabled={!data.editable}
+                    value={scene.variant ?? ""}
+                    onChange={(e) =>
+                      updateScene(idx, { variant: e.target.value || undefined })
+                    }
+                  >
+                    <option value="">Brand default</option>
+                    {(scene.type === "text"
+                      ? ["cards", "list", "pipeline"]
+                      : ["table", "cards", "spotlight"]
+                    ).map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               )}
               {scene.type === "text" && (
                 <div className="space-y-2">
@@ -238,7 +300,9 @@ export default function StoryboardEditor({
                       disabled={!data.editable}
                       value={scene.question}
                       maxLength={96}
-                      onChange={(e) => updateScene(idx, { question: e.target.value })}
+                      onChange={(e) =>
+                        updateScene(idx, { question: e.target.value })
+                      }
                     />
                   </Field>
                   <Field label="Explanation">
@@ -267,7 +331,9 @@ export default function StoryboardEditor({
                           onChange={(e) =>
                             updateScene(idx, {
                               edges: scene.edges.map((ed, k) =>
-                                k === ei ? { ...ed, label: e.target.value } : ed,
+                                k === ei
+                                  ? { ...ed, label: e.target.value }
+                                  : ed,
                               ),
                             })
                           }
